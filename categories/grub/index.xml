@@ -1,0 +1,2477 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+    <channel>
+        <title>Grub on Jeffrey-刘俊丰</title>
+        <link>https://jeffrey-ljf.github.io/categories/grub/</link>
+        <description>Recent content in Grub on Jeffrey-刘俊丰</description>
+        <generator>Hugo -- gohugo.io</generator>
+        <language>en-us</language>
+        <copyright>Jeffrey-刘俊丰</copyright>
+        <lastBuildDate>Fri, 25 Dec 2026 00:00:00 +0000</lastBuildDate><atom:link href="https://jeffrey-ljf.github.io/categories/grub/index.xml" rel="self" type="application/rss+xml" /><item>
+        <title>PXE 部署原理与实战</title>
+        <link>https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/</link>
+        <pubDate>Fri, 25 Dec 2026 00:00:00 +0000</pubDate>
+        
+        <guid>https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/</guid>
+        <description>&lt;img src="https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E5%B0%81%E9%9D%A2.png" alt="Featured image of post PXE 部署原理与实战" /&gt;&lt;h2 id=&#34;pxe配置基础&#34;&gt;PXE配置基础：
+&lt;/h2&gt;&lt;p&gt;这当中我们分为两部分，第一个给大家介绍一下 &lt;code&gt;PXE&lt;/code&gt;的基本的原理，然后我们通过实验来部署一个 &lt;code&gt;CentOS7.3&lt;/code&gt;。首先我们来学习 PXE的概述和原理&lt;/p&gt;
+&lt;h3 id=&#34;什么是-pxe&#34;&gt;什么是 &lt;code&gt;PXE&lt;/code&gt;？
+&lt;/h3&gt;&lt;p&gt;它是&lt;code&gt;预启动执行环境&lt;/code&gt;的缩写，是由&lt;code&gt;英特尔&lt;/code&gt;设计的一个协议，它可以使计算机通过网络来启动，协议分为&lt;code&gt;客户端&lt;/code&gt; UUT 和&lt;code&gt;服务器&lt;/code&gt; Server两个部分
+&lt;code&gt;PXE&lt;/code&gt; &lt;code&gt;客户端&lt;/code&gt;通常是固化在网卡的 &lt;code&gt;Boot ROM&lt;/code&gt; 中，当计算机引导的时候, BIOS把 &lt;code&gt;PXE&lt;/code&gt;客户端载入到内存里边执行，并显示出执行的结果
+通常情况下会有一个命令菜单，用户在菜单中进行一些选择了以后，&lt;code&gt;PXE&lt;/code&gt;客户端把放置在远端的一个很小的一个程序，通常我们可以认为是一个很 &lt;code&gt;mini 的操作系统&lt;/code&gt;，通过网络下载到本地，然后执行。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E7%BD%91%E5%8D%A1RAM.png&#34;
+	width=&#34;832&#34;
+	height=&#34;440&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E7%BD%91%E5%8D%A1RAM_hu_7931c294956221b7.png 480w, https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E7%BD%91%E5%8D%A1RAM_hu_bbd0cb8de69e4dc4.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;Boot ROM&#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;189&#34;
+		data-flex-basis=&#34;453px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;PXE&lt;/code&gt; 早期应用最多的是&lt;code&gt;无盘工作站&lt;/code&gt;： Live os，咱们国家的无盘工作站是在 90 年代初期出现的。当时应用最多的是证券公司营业部，那个时候还需要给很多客户提供了一台终端，让用户自己来看这种行情。不过那个时候无盘站主要是采取的早期的比较死板的 &lt;code&gt;PXE&lt;/code&gt;启动技术，后来随着网吧、学校、机房、酒店等等这种应用场景的这种扩大，后来大家慢慢慢慢就使用了灵活高效的 &lt;code&gt;PXE&lt;/code&gt; 技术，替代了早期的 &lt;code&gt;rpr 技术&lt;/code&gt;，再加上一些虚拟盘的技术，使得这种硬件的架构和概念将无盘的应用的这种场景得到了有很大的这种使用无盘解决方案的优势是很明显的，比如说&lt;code&gt;省电、省时、省力&lt;/code&gt;，&lt;code&gt;成本也降低&lt;/code&gt;，方便集中化的管理和安全控制。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E9%80%9A%E8%BF%87PXE%E9%83%A8%E7%BD%B2CentOS.png&#34;
+	width=&#34;832&#34;
+	height=&#34;460&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E9%80%9A%E8%BF%87PXE%E9%83%A8%E7%BD%B2CentOS_hu_726016b60ece992f.png 480w, https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E9%80%9A%E8%BF%87PXE%E9%83%A8%E7%BD%B2CentOS_hu_526a5a36e7907f35.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;通过PXE部署CentOS&#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;180&#34;
+		data-flex-basis=&#34;434px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;其实 &lt;code&gt;PXE&lt;/code&gt; 还有另外一个重要的应用场景，就是&lt;code&gt;操作系统自动化的部署&lt;/code&gt;。看下面这几个图，在一个云计算中心中，采用的是某一个厂商的&lt;code&gt;刀片式服务器&lt;/code&gt;，那在这&lt;code&gt;一把刀上&lt;/code&gt;通常会有&lt;code&gt;多个节点&lt;/code&gt;，比如说下面画的这个图上面是有 4个节点，那一把刀可以理解为这个上面有 &lt;code&gt;4台 X86 &lt;/code&gt;的服务器，那一个机柜我们不管呃这个里边安装了多少个机框，反正最后一个机柜里边可以安装，像这个图一样安装有&lt;code&gt;48&lt;/code&gt;把刀片服务器，那 48×4，那这样的话就会有 192 个节点。&lt;/p&gt;
+&lt;p&gt;如果这个计算中心有 100 个机柜，那么就有 &lt;code&gt;192×100&lt;/code&gt;，那这样的话就会有&lt;code&gt;19,200&lt;/code&gt;个计算节点。&lt;/p&gt;
+&lt;p&gt;那问题又来了，如何在这近 2万台裸机上进行高效的部署？&lt;code&gt;PXE&lt;/code&gt; 就是一个底层支撑技术。当然我们还需要一些其他技术，比如说 ipmi 等等。在 openstack 中有一个组件或者叫服务叫 Ironic，它就是做裸金属部署的，不管您是什么样的场景，live os 还是操作系统部署，要想用好都需要了解 &lt;code&gt;PXE&lt;/code&gt;的工作原理。&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt;1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;2
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;3
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;4
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;5
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;6
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;7
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-markdown&#34; data-lang=&#34;markdown&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;•	Ironic：OpenStack 裸金属服务，用来纳管物理服务器、PXE/Redfish/IPMI 开机、刷系统、硬件生命周期管理；可以和 Nova 集成，也可以独立部署（Bifrost）OpenStack ...。
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;•	核心子组件： 
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;•	ironic-api：REST API
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;•	ironic-conductor：核心调度、硬件操作
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;•	ironic-python-agent：在 ramdisk 里跑，做硬件采集、写盘
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;•	ironic-inspector：硬件发现、自动采集信息（部分版本）
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;•	配套：Neutron（DHCP / 引导网络）、Glance（镜像）、Keystone（鉴权）OpenStack ...。
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;h2 id=&#34;pxe的协议成功运行我们来想一下实际上要解决两个问题&#34;&gt;&lt;code&gt;PXE&lt;/code&gt;的协议成功运行,我们来想一下，实际上要解决两个问题
+&lt;/h2&gt;&lt;h3 id=&#34;第一个问题我这个网卡的-boot-rom它启动了以后它要通过网络传输那在计算机启动之前我的-ip-地址是由谁来进行配置的&#34;&gt;第一个问题，我这个网卡的 &lt;code&gt;Boot ROM&lt;/code&gt;，它启动了以后，它要通过网络传输，那在计算机启动之前，我的 IP 地址是由&lt;code&gt;谁&lt;/code&gt;来进行配置的。
+&lt;/h3&gt;&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt; 1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 2
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 3
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 4
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 5
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 6
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 7
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 8
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 9
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;10
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-markdown&#34; data-lang=&#34;markdown&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;我们画一条线，对于第一个问题可以通过 `&lt;span class=&#34;sb&#34;&gt;`DHCP server`` 来解决。
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;sb&#34;&gt;最左边这个网卡上有一个 `&lt;/span&gt;Boot ROM&lt;span class=&#34;sb&#34;&gt;`芯片，`&lt;/span&gt;PXE&lt;span class=&#34;sb&#34;&gt;`客户端的程序就是被烧在其中的，它加进了以后，说唉我没有 IP 地址，那么它就会通过标准的DHCP 的4 个广播包来获得 IP 地址和相关的配置。
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;sb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;sb&#34;&gt;注意啊除了这之外，我们还需要来配置`&lt;/span&gt;DHCP server&lt;span class=&#34;sb&#34;&gt;` ，让他给客户分配 IP 地址、子网源码等标准的信息之外，还需要给这个 PXE 客户端,有一个 `&lt;/span&gt;next server&lt;span class=&#34;sb&#34;&gt;` 的`&lt;/span&gt;IP 地址&lt;span class=&#34;sb&#34;&gt;`和`&lt;/span&gt;启动的文件&lt;span class=&#34;sb&#34;&gt;`的文件名，这两个配置都是 RFC 协议中，DHCP标准里边有两个编号的选项option来指定，就是 66 和67，不管是 `&lt;/span&gt;Windows&lt;span class=&#34;sb&#34;&gt;` 还是 Linux 的`&lt;/span&gt;DHCP server&lt;span class=&#34;sb&#34;&gt;`，通常都支持`&lt;/span&gt;RFC2132&lt;span class=&#34;sb&#34;&gt;` 的这个标准。
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;sb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;sb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;sb&#34;&gt;那我们给大家看的一个这个图,就是在我的环境中，有一个 `&lt;/span&gt;windows`2003，它上面开启了 DHCP服务，我有多个作用域，那我就在全局这上面我增加了 66，指定了我的 next server，就是我的 tftp 的服务器的 IP 地址。67 指定了我要下载的这个引导文件的文件名。
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt; 
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;Option 66 启动服务器主机名 - -&amp;gt; 值：192.168.1.29 （TFTP）
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;Option 67 启动文件名 - -&amp;gt; 值：pexlinux.0 (引导文件name)
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;table&gt;
+	&lt;thead&gt;
+			&lt;tr&gt;
+					&lt;th&gt;字段/选项&lt;/th&gt;
+					&lt;th&gt;含义&lt;/th&gt;
+					&lt;th&gt;说明&lt;/th&gt;
+			&lt;/tr&gt;
+	&lt;/thead&gt;
+	&lt;tbody&gt;
+			&lt;tr&gt;
+					&lt;td&gt;&lt;code&gt;siaddr / next-server&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;BOOTP 头部的 next-server 字段；告诉客户端 &lt;code&gt;TFTP/引导服务器地址&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;Windows&lt;/code&gt; 里通过 &lt;code&gt;next-server/066&lt;/code&gt; 指定TFTP服务器ip 192.168.1.29；不同固件偏好不同&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;&lt;code&gt;file / filename &lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;BOOTP 头部的启动文件名；PXE 场景通常是相对 &lt;code&gt;TFTP 根的文件名&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;pxelinux.0&lt;/code&gt;、grubx64.efi、ipxe.efi 等&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;&lt;code&gt;Option 66&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;TFTP Server Name（RFC 2132），字符串&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;Windows&lt;/code&gt; 的“066 &lt;code&gt;启动TFTP服务器&lt;/code&gt;主机名”；填 IP 或可解析主机名&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;&lt;code&gt;Option 67&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;Bootfile Name（RFC 2132），字符串&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;Windows&lt;/code&gt; 的“067 &lt;code&gt;启动文件名&lt;/code&gt;”；传统 PXE 是相对路径，不写完整 HTTP URL&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;&lt;code&gt;Option 93&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;Client System Architecture Type（RFC 4578）&lt;/td&gt;
+					&lt;td&gt;UEFI x86_64 常见 00:07/00:09；BIOS 常见 00:00&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;&lt;code&gt; Option 150&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;TFTP Server Address（常见于 Cisco 设备）&lt;/td&gt;
+					&lt;td&gt;不是 PXE 的标准必需项；看到时知道它是 TFTP 地址即可&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;&lt;code&gt;Option 60&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;Vendor Class Identifier&lt;/td&gt;
+					&lt;td&gt;PXE 客户端通常为 PXEClient；UEFI HTTP Boot 为 HTTPClient&lt;/td&gt;
+			&lt;/tr&gt;
+	&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;h3 id=&#34;第二个问题我们是通过什么协议来下载可用的启动文件&#34;&gt;第二个问题，我们是通过&lt;code&gt;什么协议&lt;/code&gt;来下载&lt;code&gt;可用的启动文件&lt;/code&gt;？
+&lt;/h3&gt;&lt;p&gt;第一个问题解决了，那我们看一下第二个问题，PXE 客户端所在的&lt;code&gt; RAM(NIC)&lt;/code&gt; 中啊，它里边已经有一个 TFTP小型文件传输协议的客户端，PXE 客户端使用这个 TFTP的客户端，通过 TFTP协议连接到 &lt;code&gt;TFTP server&lt;/code&gt; 上，比如说我这个场景里边就是像 &lt;code&gt;192.168.1.29&lt;/code&gt;,向&lt;code&gt;TFTP&lt;/code&gt;发出一个请求，就是我现在要从你&lt;code&gt;TFTP&lt;/code&gt;这个服务器下载一个叫  &lt;code&gt;pexlinux.0&lt;/code&gt; 的&lt;code&gt;启动文件&lt;/code&gt;&lt;/p&gt;
+&lt;h3 id=&#34;第三个问题pxe-是什么&#34;&gt;第三个问题，&lt;code&gt;PXE&lt;/code&gt; 是什么？
+&lt;/h3&gt;&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt;1
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-markdown&#34; data-lang=&#34;markdown&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;sb&#34;&gt;`Intel`&lt;/span&gt; 的预启动执行环境：没有本地系统时，客户端通过&lt;span class=&#34;sb&#34;&gt;`固件`&lt;/span&gt;、&lt;span class=&#34;sb&#34;&gt;`DHCP`&lt;/span&gt;、&lt;span class=&#34;sb&#34;&gt;`TFTP`&lt;/span&gt; 从网络下载引导器和安装程序。
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;h2 id=&#34;pxe-和-dhcptftp-是什么关系&#34;&gt;&lt;code&gt;PXE &lt;/code&gt;和 &lt;code&gt;DHCP&lt;/code&gt;、&lt;code&gt;TFTP&lt;/code&gt; 是什么关系
+&lt;/h2&gt;&lt;p&gt;下面我们来看一下,那后续的过程，以我后续的实验为例，我现在准备在一台&lt;code&gt;裸机&lt;/code&gt;上安装&lt;code&gt;CentOS7.3&lt;/code&gt;，那它就是 PXE的客户端 UUT，我网络中已经有配好的一个 &lt;code&gt;Windows&lt;/code&gt; 的DHCP 服务器，然后中间我准备配一个&lt;code&gt;TFTP的server&lt;/code&gt; 。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/PXE%E6%9E%B6%E6%9E%84.png&#34;
+	width=&#34;832&#34;
+	height=&#34;802&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/PXE%E6%9E%B6%E6%9E%84_hu_f906a739cd60bcb7.png 480w, https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/PXE%E6%9E%B6%E6%9E%84_hu_88ba7ba133a8c15e.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;PXE架构&#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;103&#34;
+		data-flex-basis=&#34;248px&#34;
+	
+&gt;
+&lt;img src=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/PXE%E7%9A%84%E5%B7%A5%E4%BD%9C%E5%8E%9F%E7%90%86.png&#34;
+	width=&#34;832&#34;
+	height=&#34;426&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/PXE%E7%9A%84%E5%B7%A5%E4%BD%9C%E5%8E%9F%E7%90%86_hu_37903c97e72de42a.png 480w, https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/PXE%E7%9A%84%E5%B7%A5%E4%BD%9C%E5%8E%9F%E7%90%86_hu_cb78bf75f8b7f5ad.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;PXE的工作原理&#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;195&#34;
+		data-flex-basis=&#34;468px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;h3 id=&#34;原理&#34;&gt;原理：
+&lt;/h3&gt;&lt;p&gt;PXE客户端的 网卡&lt;code&gt;ROM / UEFI&lt;/code&gt;网络栈：发&lt;code&gt; DHCP&lt;/code&gt; 请求，向DHCP服务器，拿&lt;code&gt;动态分配IP&lt;/code&gt;、拿到&lt;code&gt; TFTP 地址 + 存放在TFTP的引导文件名&lt;/code&gt;；它很小，没有文件解析、菜单、加载内核能力，只负责找到并下载 NBP(&lt;strong&gt;PXE bootstrap 程序&lt;/strong&gt;)。&lt;/p&gt;
+&lt;h3 id=&#34;nbp作用此时不工作&#34;&gt;NBP作用（此时不工作）：
+&lt;/h3&gt;&lt;ul&gt;
+&lt;li&gt;读取&lt;code&gt;引导配置&lt;/code&gt;（菜单、内核路径、ks/ignition 等）&lt;/li&gt;
+&lt;li&gt;继续从 &lt;code&gt;TFTP/HTTP &lt;/code&gt;下载 &lt;code&gt;kernel、initrd、安装镜像&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;提供交互菜单、选择安装 / 救援 / 本地启动&lt;/li&gt;
+&lt;li&gt;把 CPU 控制权交给内核或预安装环境（WinPE、LiveOS）&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&#34;tftp的server-上面保存的有什么&#34;&gt;TFTP的server 上面保存的有什么？
+&lt;/h3&gt;&lt;p&gt;&lt;code&gt;TFTP&lt;/code&gt;保存了我这次安装所使用的 &lt;code&gt;bootstrap&lt;/code&gt; 的这个文件，然后我的&lt;code&gt;pxelinux 的 menu.c32&lt;/code&gt;菜单的配置文件，以及 &lt;code&gt;centOS7.3&lt;/code&gt; 的内核&lt;code&gt;vmlinuz&lt;/code&gt;的文件，以及安装过程中初始的 &lt;code&gt;RAM disk&lt;/code&gt;，就是我们的&lt;code&gt;根文件系统 &lt;/code&gt;initrd.img&lt;code&gt; / initramfs&lt;/code&gt;，他们都放置到这个 &lt;code&gt;tftp &lt;/code&gt;这个服务器的根目录&lt;code&gt;/var/lib/tftpboot/&lt;/code&gt;下，我们通过根据 &lt;code&gt;DHCP Server&lt;/code&gt;告诉我的 &lt;code&gt;IP 地址&lt;/code&gt;和&lt;code&gt;bootstrap文件名&lt;/code&gt;了以后，我这个tftp客户端，就会把这个&lt;code&gt;bootstrap网络引导程序&lt;/code&gt;文件下载到我这个内存里面，然后这一台&lt;code&gt;计算机的控制权&lt;/code&gt;就交给了我的这个&lt;code&gt;bootstrap&lt;/code&gt;文件，然后由它来进行控制，然后&lt;code&gt;bootstrap&lt;/code&gt;再去读我这个 &lt;code&gt;tftp&lt;/code&gt;的配置文件&lt;code&gt;grub&lt;/code&gt;，通常这个配置文件是 &lt;code&gt;pxelinux.config&lt;/code&gt;/&amp;lt;IP_ADDR&amp;gt; 读取pxelinux.config 目录下的一个文件，pxelinux.config/这个下边的一个文件，这个配置文件是一个很简单的一个文本文件：&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt;1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;2
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;3
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-markdown&#34; data-lang=&#34;markdown&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;在里边指出了你要下载&lt;span class=&#34;sb&#34;&gt;`Linux 内核`&lt;/span&gt;是存在哪里？
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;Linux &lt;span class=&#34;sb&#34;&gt;`根文件系统`&lt;/span&gt;是在哪里啊？
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;h3 id=&#34;完整的启动链可以拆成下面这些阶段&#34;&gt;完整的启动链可以拆成下面这些阶段：
+&lt;/h3&gt;&lt;p&gt;•	&lt;code&gt;PXE 固件阶段&lt;/code&gt;：网卡 PXE 客户端从 &lt;code&gt;DHCP&lt;/code&gt; 获取 &lt;code&gt;local IP&lt;/code&gt;、&lt;code&gt;TFTP next-server&lt;/code&gt;、&lt;code&gt;TFTP的引导文件名 filename&lt;/code&gt;；通过 &lt;code&gt;TFTP 下载 pxelinux.0&lt;/code&gt;。
+•	&lt;code&gt;pxelinux 阶段&lt;/code&gt;：PXE 第二阶段引导程序&lt;code&gt;pxelinux.0&lt;/code&gt;,由网卡 PXE ROM（第一阶段）从 TFTP 下载并执行,根据 &lt;code&gt;MAC/IP&lt;/code&gt; 等寻找 pxelinux.cfg/&amp;hellip;，找不到就用 pxelinux.cfg/default；读取 &lt;code&gt;pxelinux.cfg&lt;/code&gt; 下面的菜单配置，再去加载 &lt;code&gt;kernel /initrd&lt;/code&gt;、或者调用 &lt;code&gt;c32 菜单模块&lt;/code&gt;,显示菜单或直接启动默认项,工作目录是 TFTP 上 &lt;code&gt;pxelinux.0&lt;/code&gt; 所在目录，配置固定在子目录 &lt;code&gt;pxelinux.cfg/&lt;/code&gt;。
+•	&lt;code&gt;加载内核阶段&lt;/code&gt;：根据菜单的 kernel 和 append initrd=&amp;hellip;，通过 TFTP 下载 vmlinuz 和 &lt;code&gt;initrd.img&lt;/code&gt;，把控制权交给内核&lt;code&gt;vmlinuz&lt;/code&gt;。
+•	&lt;code&gt;内核vmlinuz/initramfs 阶段&lt;/code&gt;：内核&lt;code&gt;vmlinuz&lt;/code&gt;启动，&lt;code&gt;initramfs或&lt;/code&gt;initrd.img&lt;code&gt; &lt;/code&gt; 提供临时根文件系统；此时它要再次从&lt;code&gt;DHCP&lt;/code&gt;获取 IP，去 &lt;code&gt;FTP/HTTP&lt;/code&gt; 找&lt;code&gt;安装源&lt;/code&gt;和 &lt;code&gt;Kickstart&lt;/code&gt;。
+•	&lt;code&gt;Anaconda 阶段&lt;/code&gt;：安装程序读取 inst.repo、inst.ks，按 Kickstart 完成分区、装包、引导器安装和 %post。
+•	&lt;code&gt;重启阶段&lt;/code&gt;：安装完成，重启进入新系统。&lt;/p&gt;
+&lt;h3 id=&#34;关键是接力棒&#34;&gt;关键是“接力棒”：
+&lt;/h3&gt;&lt;p&gt;控制权先从固件交给 &lt;code&gt;pxelinux引导程序&lt;/code&gt;，&lt;code&gt;pxelinux.0&lt;/code&gt; 加载 vmlinuz + initrd，同时把这一串vmlinuz initrd=&lt;code&gt;initrd.img&lt;/code&gt; &lt;code&gt;inst.ks&lt;/code&gt;=http://x/ks.cfg(kickstart地址) ,inst.repo=http://x/os（OS地址）
+append 参数传给内核,再交给 Linux &lt;code&gt;内核vmlinuz&lt;/code&gt;,拿到内核 &lt;code&gt;cmdline&lt;/code&gt;；Anaconda（安装程序）读取 &lt;code&gt;inst.ks&lt;/code&gt;：去这个 URL 下载 &lt;code&gt;ks.cfg(Kickstart)&lt;/code&gt;。&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;一旦内核启动，pxelinux 已经退出&lt;/code&gt;；所以内核参数里必须自己带上 &lt;code&gt;inst.repo&lt;/code&gt;、&lt;code&gt;inst.ks&lt;/code&gt; 等，不能指望 pxelinux 的网络配置自动传给安装程序。&lt;/p&gt;
+&lt;h3 id=&#34;kickstart-与-anaconda&#34;&gt;Kickstart 与 Anaconda
+&lt;/h3&gt;&lt;p&gt;&lt;code&gt;PXE&lt;/code&gt; 只负责把&lt;code&gt;安装程序&lt;/code&gt;拉起来；&lt;code&gt;装什么系统&lt;/code&gt;、&lt;code&gt;怎么分区&lt;/code&gt;、&lt;code&gt;建什么用户&lt;/code&gt;、装&lt;code&gt;哪些包&lt;/code&gt;，则由 &lt;code&gt;Kickstart 文件描述&lt;/code&gt;决定，把 Kickstart 作为“可选”步骤，因为不做 ks 也可以进入 Anaconda TUI 手工安装。&lt;/p&gt;
+&lt;h3 id=&#34;anaconda-是什么&#34;&gt;&lt;code&gt;Anaconda&lt;/code&gt; 是什么
+&lt;/h3&gt;&lt;p&gt;&lt;code&gt;Anaconda &lt;/code&gt;是 RHEL/CentOS 的安装程序（。它运行在安装环境的 &lt;code&gt;initramfs&lt;/code&gt;根文件系统里，可以在文本界面（TUI）或图形界面中&lt;code&gt;接受参数&lt;/code&gt;，也可以在无人值守时&lt;code&gt;读取 Kickstart 文件&lt;/code&gt;。
+•	&lt;code&gt;Kickstart&lt;/code&gt; 是一种无人值守安装的回答文件：把安装过程中会问的&lt;code&gt;时区、语言、网络、root 密码、分区、软件包&lt;/code&gt;等提前写进一个文件。
+•	安装程序在需要参数时会先找 &lt;code&gt;Kickstart&lt;/code&gt; 文件；如果找到对应设置就直接采用，找不到才需要人工干预。
+•	的 &lt;code&gt;Kickstart&lt;/code&gt; 通过 Web 服务器提供：http://192.168.1.11/2.txt。
+•	ks= vs inst.ks=：ks= 是较老的别名，inst.ks= 是更明确的现代写法；菜单/文档里可能写 ks=，现代文档建议用 inst.ks=,&lt;code&gt;inst.ks指向kickstart文件地址&lt;/code&gt;。
+•	&lt;code&gt;Anaconda&lt;/code&gt; 安装完成后会在目标系统生成 /root/anaconda-ks.cfg，可以作为下一次安装的模板。
+Anacond为&lt;code&gt;第二菜单&lt;/code&gt;，shu它在内核/initramfs 启动&lt;code&gt;之后运行&lt;/code&gt;，不是前面的 pxelinux&lt;code&gt; menu.c32&lt;/code&gt; 菜单。&lt;/p&gt;
+&lt;h3 id=&#34;kscfg--instks--instrepo&#34;&gt;&lt;code&gt;ks.cfg&lt;/code&gt; &amp;amp; inst.ks &amp;amp; inst.repo
+&lt;/h3&gt;&lt;p&gt;&lt;code&gt;ks.cfg &lt;/code&gt;是安装配置内容，&lt;code&gt;inst.ks&lt;/code&gt; 是内核引导参数，用来告诉&lt;code&gt;Anaconda&lt;/code&gt;去哪里下载这份 ks；&lt;code&gt;inst.repo&lt;/code&gt; 指定主安装源。pxelinux 只负责把这组参数传给内核，然后退出；真正解析 &lt;code&gt;kickstart &lt;/code&gt;规则，是 Anaconda 拿到 ks 文件之后才做的。&lt;/p&gt;
+&lt;h4 id=&#34;kscfg&#34;&gt;ks.cfg
+&lt;/h4&gt;&lt;table&gt;
+	&lt;thead&gt;
+			&lt;tr&gt;
+					&lt;th&gt;位置&lt;/th&gt;
+					&lt;th&gt;作用&lt;/th&gt;
+			&lt;/tr&gt;
+	&lt;/thead&gt;
+	&lt;tbody&gt;
+			&lt;tr&gt;
+					&lt;td&gt;&lt;code&gt;inst.ks=xxx&lt;/code&gt;（内核引导参数）&lt;/td&gt;
+					&lt;td&gt;定位 kickstart 文件的地址；没有它，Anaconda 不知道去哪拿自动化脚本&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;ks.cfg 内部&lt;/td&gt;
+					&lt;td&gt;定义自动化安装的全部策略；里面也可以再定义额外软件源&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;&lt;code&gt;inst.repo=xxx&lt;/code&gt;（内核引导参数）&lt;/td&gt;
+					&lt;td&gt;主安装树位置，Anaconda 基础安装来源；也可以由 ks 内 repo 补充 / 覆盖&lt;/td&gt;
+			&lt;/tr&gt;
+	&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;h3 id=&#34;kickstart-自动安装模板&#34;&gt;Kickstart 自动安装模板
+&lt;/h3&gt;&lt;p&gt;启用无人值守，需要在菜单的 &lt;code&gt;append &lt;/code&gt;行加 &lt;code&gt;inst.ks=http://192.168.1.11/2.txt&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;浏览器中查看 &lt;code&gt;http://192.168.1.11/2.txt &lt;/code&gt;，实际为 &lt;code&gt;kickstart.txt&lt;/code&gt;：&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt; 1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 2
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 3
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 4
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 5
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 6
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 7
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 8
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 9
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;10
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;11
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;12
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;13
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;14
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;15
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;16
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;17
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;18
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;19
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-markdown&#34; data-lang=&#34;markdown&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;auth --enableshadow --passalgo=sha512
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;text # text 表示文本安装
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;firstboot --enable # firstboot --enable 会在首次启动进入 Initial Setup；无人值守建议 firstboot --disable
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;ignoredisk --only-use=sda # Kickstart 存储控制命令，安装程序只允许使用 sda，系统识别到的其他全部磁盘（sdb、sdc、nvme 等）都会被 Anaconda 忽略，不会参与分区、自动分区、清除操作，对比另一种写法：&lt;span class=&#34;sb&#34;&gt;`ignoredisk --drives=sdb,sdc`&lt;/span&gt; 是明确指定哪些盘忽略；&lt;span class=&#34;sb&#34;&gt;`--only-use`&lt;/span&gt; 是反过来白名单
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;keyboard --vckeymap=us --xlayouts=&amp;#39;us&amp;#39; &lt;span class=&#34;ni&#34;&gt;#键盘默认&lt;/span&gt; us
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;lang en_US.UTF-8 &lt;span class=&#34;ni&#34;&gt;#编码格式&lt;/span&gt; en_US and UTF-8  
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;network  --hostname=localhost.localdomain
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;rootpw 123456 &lt;span class=&#34;ni&#34;&gt;#rootpw&lt;/span&gt; 123456 是明文弱密码
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;firewall --disable # firewall --disable、selinux --disable 是实验环境简化；生产不要关闭
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;selinux --disable
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;timezone --utc Asia/Shanghai # timezone --utc Asia/Shanghai 是 CentOS 7 的旧写法
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;clearpart --none --initlabel &lt;span class=&#34;ni&#34;&gt;#clearpart&lt;/span&gt; --none 表示不清除分区；如果后续要配合 autopart，应改为 clearpart --all --initlabel  --drives=sda（此处sda，生产按实际磁盘）
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;reboot # reboot 表示安装后自动重启
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;%packages
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;ni&#34;&gt;@core&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;ni&#34;&gt;@base&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;net-tools
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;%end
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;h2 id=&#34;实验环境&#34;&gt;实验环境
+&lt;/h2&gt;&lt;p&gt;根据刚才介绍的 &lt;code&gt;PXE &lt;/code&gt;的原理，我们知道要想实现 &lt;code&gt;PXE&lt;/code&gt; 这种环境，必须要有&lt;code&gt;DHCP Server&lt;/code&gt;,必须要有 &lt;code&gt;tftp &lt;/code&gt;服务器，在实际的环境中，您既可以使用现有的 it 基础结构，也可以部署全新的。&lt;/p&gt;
+&lt;p&gt;DHCP 服务器可以和 tftp 服务在&lt;code&gt;同一台机器&lt;/code&gt;上，也可以&lt;code&gt;单独&lt;/code&gt;来进行配置。在我的实验环境中已经有 &lt;code&gt;DHCP 服务器&lt;/code&gt;了(192.168.1.11)，我就利用现有的配置，增加一个 &lt;code&gt;66 &lt;/code&gt;和&lt;code&gt;67&lt;/code&gt; 这&lt;code&gt;两个选项&lt;/code&gt;option。然后我在下面安装一台全新的 Linux 服务器，在上面安装&lt;code&gt; tftp server&lt;/code&gt; 组件。&lt;/p&gt;
+&lt;p&gt;另外大家也注意到了，在我这个图中，除了有这两台服务器这个角色以外，还有&lt;code&gt; FTP&lt;/code&gt; 服务器和 &lt;code&gt;web &lt;/code&gt;服务器，那他们是做什么？&lt;/p&gt;
+&lt;h3 id=&#34;大家想你要安装centos73那要有一堆的安装文件它保存到哪&#34;&gt;大家想你要安装CentOS7.3，那要有一堆的安装文件，它保存到哪？
+&lt;/h3&gt;&lt;p&gt;那在我这里边说,我干脆保存在 &lt;code&gt;FTP&lt;/code&gt; 服务器上(大文件)，当然了你也可以根据你实际的场景可以保存到 Web服务器上或者  &lt;code&gt;NFS/NAS&lt;/code&gt;服务器上都可以。&lt;/p&gt;
+&lt;p&gt;另外为了简化 Linux 安装过程，我可以把&lt;code&gt;回答文件&lt;/code&gt;放置到上面这台&lt;code&gt;DHCP Server&lt;/code&gt;服务器上。&lt;/p&gt;
+&lt;p&gt;那这样安装程序，就通过 &lt;code&gt;HTTP&lt;/code&gt; 协议，把这个&lt;code&gt;Kickstart&lt;/code&gt;文件，给它下载下来&lt;/p&gt;
+&lt;h3 id=&#34;操作顺序&#34;&gt;操作顺序
+&lt;/h3&gt;&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt;1
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-markdown&#34; data-lang=&#34;markdown&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;DHCP → Kickstart（可选,喜欢古法）→ syslinux → FTP → TFTP → 服务自启动。记住每个服务的角色和端口，后面遇到问题就能按层排查。
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;h2 id=&#34;pxe的构建和配置&#34;&gt;PXE的构建和配置
+&lt;/h2&gt;&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E6%9C%8D%E5%8A%A1%E5%99%A8%E8%87%AA%E5%90%AF%E5%8A%A8.png&#34;
+	width=&#34;720&#34;
+	height=&#34;422&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E6%9C%8D%E5%8A%A1%E5%99%A8%E8%87%AA%E5%90%AF%E5%8A%A8_hu_62a206131e09f2ef.png 480w, https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E6%9C%8D%E5%8A%A1%E5%99%A8%E8%87%AA%E5%90%AF%E5%8A%A8_hu_b36cbf51cf81c542.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;服务器自启动&#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;170&#34;
+		data-flex-basis=&#34;409px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;在我们实验中，需要这几个步骤，大家可以暂停看这几个步骤，我们准备使用它：&lt;/p&gt;
+&lt;p&gt;下面我们来学习&lt;code&gt;pxe&lt;/code&gt;的构建和配置。在我的实验环境中需要有这样几个步骤，大家可以暂停播放。看一下这几个步骤。首先我们需要配置&lt;code&gt;DHCP&lt;/code&gt; 服务器，在我的实验环境中有一个现成的&lt;code&gt;Windows&lt;/code&gt; 的&lt;code&gt;DHCP server&lt;/code&gt; ，我们准备使用它，可能在您的环境里边，你可能使用其它的 &lt;code&gt;DHCP&lt;/code&gt; 组件，比如说 Linux 下的ISC 的&lt;code&gt;DHCP Server&lt;/code&gt; 或者那个简化版的 &lt;code&gt;DNSmasq&lt;/code&gt;。&lt;/p&gt;
+&lt;p&gt;我们等一会再给大家来做介绍。&lt;/p&gt;
+&lt;h3 id=&#34;dhcp-服务器的配置&#34;&gt;DHCP 服务器的配置
+&lt;/h3&gt;&lt;p&gt;我们先看一下 &lt;code&gt;Windows&lt;/code&gt; 上怎么来配置 &lt;code&gt;dhcp&lt;/code&gt;吧，让它来支持 PXE的服务。&lt;code&gt;Windows&lt;/code&gt; 的DHCP 服务器的配置很简单，我们在图形界面里边找到 &lt;code&gt;DHCP server&lt;/code&gt; 的管理器，根据你的场景，你可以选择在整个服务器上做全局的，也可以针对&lt;code&gt;某一个作用域&lt;/code&gt;做一个它&lt;code&gt;特定的配置&lt;/code&gt;。&lt;/p&gt;
+&lt;p&gt;我的环境比较简单，我就在服务器上做全局的设置，所以说我在服务器选项里边，我选择配置选项，然后我添加&lt;code&gt;66&lt;/code&gt;和&lt;code&gt;67&lt;/code&gt;，就像我现在找到 &lt;code&gt;066&lt;/code&gt;，然后点中前面的&lt;code&gt;小对勾&lt;/code&gt;，然后在下边输入我的规划中的&lt;code&gt;tftp 服务器的 IP 地址&lt;/code&gt;,我的 IP 地址是 192.168.1.29，然后再往下面,指定 &lt;code&gt;067&lt;/code&gt;告诉的 PXE 客户端，从这个 tftp 服务器里面&lt;code&gt;下载哪个文件&lt;/code&gt;，比如说我这个文件名就叫&lt;code&gt;pxelinux.0&lt;/code&gt;引导程序，那我选中它，最后我点的确认就可以了&lt;/p&gt;
+&lt;p&gt;Windows 服务器上已经有多个&lt;code&gt; DHCP 作用域&lt;/code&gt;。为了不逐个作用域单独配置，选择在“服务器选项”这一级添加 &lt;code&gt;066 和 067&lt;/code&gt;。
+•	066（启动服务器主机名）：填 &lt;code&gt;TFTP 服务器地址 192.168.1.29&lt;/code&gt;。在 PXE 语义里，它告诉客户端去哪台服务器下载启动文件。
+•	067（启动文件名）：&lt;code&gt;填 pxelinux.0&lt;/code&gt;。客户端会到 TFTP 根目录下找这个文件。
+•	在 Windows DHCP 管理器中，可以配置在服务器选项（对所有作用域生效）或作用域选项（仅对该网段生效）。为了省事放在服务器选项；实际环境应按网段规划选择。
+•	填完后在图形界面 &lt;code&gt;066/067&lt;/code&gt; 的值；必要时&lt;code&gt;重启 DHCP 服务&lt;/code&gt;或在客户端重新&lt;code&gt;获取租约&lt;/code&gt;。
+Windows 界面还显示 006 DNS 服务器等其他选项。注意：066 是“启动服务器主机名”，不是 DNS 服务器；不要把它和 006 混淆。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/DHCP%E6%9C%8D%E5%8A%A1%E5%99%A8%E9%80%89%E9%A1%B9.png&#34;
+	width=&#34;650&#34;
+	height=&#34;456&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/DHCP%E6%9C%8D%E5%8A%A1%E5%99%A8%E9%80%89%E9%A1%B9_hu_7fefb414e93571a7.png 480w, https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/DHCP%E6%9C%8D%E5%8A%A1%E5%99%A8%E9%80%89%E9%A1%B9_hu_5c7f6c37d4a84432.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;DHCP服务器选项&#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;142&#34;
+		data-flex-basis=&#34;342px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;我们可以最后,在这个图形管理界面里边我们做一些复查&lt;/p&gt;
+&lt;p&gt;如果你不是&lt;code&gt;yum install dhcp&lt;/code&gt; ,那默认情况下它会安装 internet系统协议，也就是 &lt;code&gt;ISC&lt;/code&gt; 的DHCP 服务器&lt;/p&gt;
+&lt;h3 id=&#34;linux-isc-dhcpnext-server-与-filename&#34;&gt;Linux ISC DHCP：next-server 与 filename
+&lt;/h3&gt;&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E9%85%8D%E7%BD%AEDHCP%E7%9A%84config.png&#34;
+	width=&#34;832&#34;
+	height=&#34;498&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E9%85%8D%E7%BD%AEDHCP%E7%9A%84config_hu_505fafe24e92a7a7.png 480w, https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E9%85%8D%E7%BD%AEDHCP%E7%9A%84config_hu_fe41a6333231dcff.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;Linux ISC DHCP Server 配置示例（next-server、filename、subnet）&#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;167&#34;
+		data-flex-basis=&#34;400px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;如果不使用 Windows DHCP，Linux 下常见的是 ISC DHCP Server（dhcp 包）&lt;/li&gt;
+&lt;/ul&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt; 1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 2
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 3
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 4
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 5
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 6
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 7
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 8
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 9
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;10
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;11
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;12
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;13
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;14
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;15
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;16
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;17
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-markdown&#34; data-lang=&#34;markdown&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;yum install dhcp
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;vi /etc/dhcpd.conf
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;ddns-update-style interim;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;allow booting;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;allow bootp;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;next-server 192.168.1.29;        # TFTP 服务器地址（siaddr） 66
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;filename &amp;#34;pxelinux.0&amp;#34;;           # 启动文件名 67 
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;default-lease-time 1800;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;max-lease-time 7200;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;ping-check true;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;option domain-name-servers 192.168.0.1; 
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;subnet 192.168.0.0 netmask 255.255.255.0 {
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    range 192.168.0.128 192.168.0.220;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    option routers 192.168.0.1;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    option broadcast-address 192.168.0.255;
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;•	next-server 设置 BOOTP 的 siaddr，filename 设置 file 字段；很多 PXE 固件优先使用这两个头部字段;
+•	&lt;code&gt;allow booting; allow bootp;&lt;/code&gt; 允许 BOOTP/PXE 请求；用来确保 PXE 客户端可以被服务。
+•	图里 subnet 192.168.0.0/24、range 192.168.0.128–220、DNS/网关 192.168.0.1 是独立示例，不是实验的 192.168.1.0/24 网段；照抄时要把网段、地址池、服务器地址全部换成自己的环境;
+•	RHEL/CentOS 7 的配置文件路径可能是 &lt;code&gt;/etc/dhcpd.conf&lt;/code&gt;，也可能是 &lt;code&gt;/etc/dhcp/dhcpd.conf&lt;/code&gt;；不同版本/打包方式不同，先用 &lt;code&gt;rpm -qc dhcp&lt;/code&gt; 查。启动前用 dhcpd -t -cf /etc/dhcp/dhcpd.conf 做语法检查;
+•	如果同时要服务 BIOS 和 UEFI，需要加 option architecture-type code 93 = unsigned integer 16; 并用条件表达式按 00:07/00:09 返回 BOOTX64.EFI。这属于现代对照， CentOS 7.3 BIOS 实验用不到;&lt;/p&gt;
+&lt;p&gt;如果想让服务器显式下发 66/67，也可以在 ISC 中写 option tftp-server-name &amp;ldquo;192.168.1.29&amp;rdquo;; 和 option bootfile-name &amp;ldquo;pxelinux.0&amp;rdquo;;；但很多场景只用 next-server/filename 就够了。两者可以同时用，排查时要明确客户端读的是哪一组;&lt;/p&gt;
+&lt;p&gt;安装完了以后，你在 &lt;code&gt;etc &lt;/code&gt;下的 dhcpd.conf(&lt;code&gt;/etc/dhcpd.conf&lt;/code&gt;) 这个文件里面，你可以也可以&lt;code&gt;设定全局&lt;/code&gt;的，或者你可以设定&lt;code&gt;某一个子网&lt;/code&gt;的，比如说我这个就是设置的全局的,指定什么叫 &lt;code&gt;next server 192.168.1.29&lt;/code&gt;,就是我们刚才说图形管理界面的 option 066，然后再往下,你指定那个 file，name 就是我们刚才所说的图形管理界面的option 067，你这个选项的,来&lt;code&gt;告诉客户端 UUT去下载什么样的文件&lt;/code&gt;。&lt;/p&gt;
+&lt;h3 id=&#34;dnsmasq把-dhcp-与-tftp-放在一起&#34;&gt;dnsmasq：把 DHCP 与 TFTP 放在一起
+&lt;/h3&gt;&lt;p&gt;如果你没有用 ISC 的&lt;code&gt;DHCP server&lt;/code&gt;，你可以使用这个叫 DNS masq 这个很小巧的一个 DNS 和DHCP 的配置工具，它和 ISC 的配置的方法类似。首先你要在这个 Linux 机上你要安装: yum install dnsmasq，通过yum来进行安装，或者通过 APP 来安装，安装完了以后你可以配置 etc 下DNS masq.conf(/etc/dnsmasq.conf) 这个文件，在这个里边,我们来指定的 dpch boot = pxelinux.0，里面指定两个我们的 PXE 的pxelinux.0 这个文件，pxeserver 这个文件指定它就可以了。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E9%85%8D%E7%BD%AEdnsmasq%E7%9A%84config.png&#34;
+	width=&#34;832&#34;
+	height=&#34;476&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E9%85%8D%E7%BD%AEdnsmasq%E7%9A%84config_hu_aaa43efe14aeaae.png 480w, https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E9%85%8D%E7%BD%AEdnsmasq%E7%9A%84config_hu_8864d9d503bccefb.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;配置dnsmasq的config&#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;174&#34;
+		data-flex-basis=&#34;419px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;dnsmasq 是一个小而全的 DNS/DHCP/TFTP 工具,同时提供 DHCP 和 TFTP 的配置：&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt; 1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 2
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 3
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 4
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 5
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 6
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 7
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 8
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 9
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;10
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;11
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;12
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;13
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;14
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;15
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;16
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-markdown&#34; data-lang=&#34;markdown&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;k&#34;&gt;-&lt;/span&gt; yum install dnsmasq
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;k&#34;&gt;-&lt;/span&gt; vi /etc/dnsmasq.conf
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;interface=eno16777736,lo
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;domain=centos7.lan
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;dhcp-range=eno16777736,192.168.1.3,192.168.1.253,255.255.255.0,1h
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;dhcp-boot=pxelinux.0,pxeserver,192.168.1.29
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;dhcp-option=3,192.168.1.1
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;dhcp-option=6,192.168.1.1,8.8.8.8
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;server=8.8.4.4
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;dhcp-option=28,10.0.0.255
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;dhcp-option=42,0.0.0.0
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;pxe-prompt=&amp;#34;Press F8 for menu.&amp;#34;, 60
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;pxe-service=x86PC, &amp;#34;Install CentOS 7 from network server 192.168.1.29&amp;#34;, pxelinux
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;enable-tftp
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;tftp-root=/var/lib/tftpboot
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;•	&lt;code&gt;dhcp-boot=pxelinux.0&lt;/code&gt;,&lt;code&gt;pxeserver,192.168.1.29&lt;/code&gt; 等价于指定 &lt;code&gt;bootfile&lt;/code&gt; + &lt;code&gt;TFTP server&lt;/code&gt;；其中 &lt;code&gt;pxeserver&lt;/code&gt; 是服务器名，如果客户端无法解析，可换成可解析的主机名或按 dnsmasq 版本使用地址参数;
+•	&lt;code&gt;dhcp-option=3&lt;/code&gt; 是&lt;code&gt;默认网关&lt;/code&gt;（router），&lt;code&gt;dhcp-option=6&lt;/code&gt; 是 &lt;code&gt;DNS&lt;/code&gt;实际应写完整的 192.168.1.1;
+•	&lt;code&gt;enable-tftp + tftp-root=/var/lib/tftpboot&lt;/code&gt; 让 &lt;code&gt;dnsmasq&lt;/code&gt; 自己充当 &lt;code&gt;TFTP 服务器&lt;/code&gt;；另外安装了 &lt;code&gt;tftp-server&lt;/code&gt;，如果两者同时提供 TFTP，&lt;code&gt;需要避免端口&lt;/code&gt;/&lt;code&gt;文件服务冲突&lt;/code&gt;，&lt;code&gt;通常二选一&lt;/code&gt;;
+•	pxe-prompt/pxe-service 是 dnsmasq 的 PXE 提示/服务选项，配置里写了，但不影响 dhcp-boot 的核心作用；现代环境里还要按 UEFI 架构加条件;
+•	dnsmasq 配置修改后用 dnsmasq &amp;ndash;test 检查语法，再重启服务；注意 dnsmasq 本身也可能占用 67 端口，和 ISC dhcpd &lt;code&gt;不能同时服务同&lt;/code&gt;一广播域。&lt;/p&gt;
+&lt;p&gt;好，这样的话我们就完成了第一个动作，我们配置&lt;code&gt;DHCP server&lt;/code&gt;，告诉 DHCP 客户端，你一些最基本的 IP 地址的同时，还是告诉你你去哪个地方找 TFTP server，从那个TFTP serve服务器上下载什么样的文件&lt;/p&gt;
+&lt;table&gt;
+	&lt;thead&gt;
+			&lt;tr&gt;
+					&lt;th&gt;方案&lt;/th&gt;
+					&lt;th&gt;典型配置入口&lt;/th&gt;
+					&lt;th&gt;如何下发启动信息&lt;/th&gt;
+					&lt;th&gt;适用场景&lt;/th&gt;
+			&lt;/tr&gt;
+	&lt;/thead&gt;
+	&lt;tbody&gt;
+			&lt;tr&gt;
+					&lt;td&gt;&lt;code&gt;Windows DHCP&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;图形界面/服务器选项/作用域选项&lt;/td&gt;
+					&lt;td&gt;066/067；DNS 等常规选项&lt;/td&gt;
+					&lt;td&gt;已有 &lt;code&gt;Windows DHCP 基础设施&lt;/code&gt;的教室/企业&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;&lt;code&gt;ISC DHCP&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;/etc/dhcp/dhcpd.conf&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;next-server&lt;/code&gt;/&lt;code&gt;filename&lt;/code&gt;，可显式 option 66/67&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;Linux 服务器&lt;/code&gt;集中管理；需要精细策略&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;&lt;code&gt;dnsmasq &lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;/etc/dnsmasq.conf&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;dhcp-boot&lt;/code&gt;、&lt;code&gt;dhcp-range&lt;/code&gt;，可自带 TFTP&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;小型实验室&lt;/code&gt;、边缘环境、快速搭建&lt;/td&gt;
+			&lt;/tr&gt;
+	&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;DHCP 的 PXE 配置本质是&lt;code&gt;“让客户端拿到 IP，同时知道去哪台服务器下载哪个文件”&lt;/code&gt;。&lt;code&gt;Windows 用 066/067&lt;/code&gt;，&lt;code&gt;ISC 用 next-server/filename（或显式 option）&lt;/code&gt;，&lt;code&gt;dnsmasq 用 dhcp-boot&lt;/code&gt;；三者不要同时在一个广播域里抢答。&lt;/p&gt;
+&lt;h3 id=&#34;创建kickstart文件k-与-anaconda&#34;&gt;创建Kickstart文件K 与 Anaconda
+&lt;/h3&gt;&lt;p&gt;第二个步骤创建 Kickstart的文件，这是一个可选&lt;/p&gt;
+&lt;p&gt;我们都知道 Kickstart是 Red Hat &amp;amp; RHEL &amp;amp; CentOS里面常用的一种无人值守安装的回答文件，那在你通过Anaconda的来进行安装的过程中啊，当你需要提供一些参数的时候，这个Anaconda的这个安装程序，会首先&lt;code&gt;去你所指定的一个Web服务器&lt;/code&gt;:FTP 服务器啊，或者光盘啊或者U盘啊，总之在一个位置上去找这个文件，你要指定一个参数，&lt;code&gt;ks 等于什么&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;然后,如果这个文件里面有关于你的一些配置，比如说主机名 IP 地址，然后防火墙的配置，如果有设置的话，那他,就用这个参数&lt;/p&gt;
+&lt;p&gt;如果没有找到这个设置的话，可能,就需要,你使用&lt;code&gt;手工&lt;/code&gt;来进行&lt;code&gt;干预&lt;/code&gt;。&lt;/p&gt;
+&lt;p&gt;在我的场景里边，在这个 DHCP 服务器上，也就是我叫 192.168.1.11 那个机器上，我恰巧有一个Web服务，那我在这个Web服务上,我创建了一个很小的一个文本文件，那这个文本文件的示例就是在这样:
+这个我回头会把这个我的 Kickstart的这个文件给大家&lt;/p&gt;
+&lt;h3 id=&#34;pxe-只负责把安装程序拉起来&#34;&gt;PXE 只负责把安装程序拉起来
+&lt;/h3&gt;&lt;p&gt;装什么系统、怎么分区、建什么用户、装哪些包，则由 Kickstart 文件描述。实验把 Kickstart 作为“可选”步骤，因为不做 ks 也可以进入 Anaconda 手工安装。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E5%88%9B%E5%BB%BAKickstart.png&#34;
+	width=&#34;832&#34;
+	height=&#34;432&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E5%88%9B%E5%BB%BAKickstart_hu_1da6ae663797d1db.png 480w, https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E5%88%9B%E5%BB%BAKickstart_hu_7af62385af56073b.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;创建 Kickstart 文件（可选）：Kickstart 的作用与示例 URL&#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;192&#34;
+		data-flex-basis=&#34;462px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;h3 id=&#34;anaconda-是什么-1&#34;&gt;Anaconda 是什么
+&lt;/h3&gt;&lt;p&gt;Anaconda 是 &lt;code&gt;RHEL/CentOS 的安装程&lt;/code&gt;。它运行在安装环境的&lt;code&gt;initramfs根文件系统&lt;/code&gt;里，可以在文&lt;code&gt;本界面（TUI）&lt;/code&gt;或&lt;code&gt;图形界面(GUI)&lt;/code&gt;中接受参数，也可以在无人值守时读取 &lt;code&gt;Kickstart&lt;/code&gt; 文件。
+•	Kickstart 是一种无人值守安装的回答文件：把安装过程中会问的&lt;code&gt;时区、语言、网络、root 密码、分区、软件包&lt;/code&gt;等提前写进一个文件。
+•	安装程序在需要参数时会先找 Kickstart 文件；如果找到对应设置就直接采用，&lt;code&gt;找不到才需要人工干预&lt;/code&gt;。
+•	实验的 Kickstart 通过 Web 服务器提供&lt;code&gt;：http://192.168.1.11/2.txt&lt;/code&gt;。
+•	ks= vs inst.ks=：ks= 是较老的别名，inst.ks= 是更明确的现代写法；实验的菜单/文档里可能写 ks=，现代文档建议用 inst.ks=。
+•	Anaconda 安装完成后会在目标系统生成 &lt;code&gt;/root/anaconda-ks.cfg&lt;/code&gt;，可以作为下一次安装的模板。
+Anaconda它在内核/initramfs 启动之后运行，不是前面的 pxelinux 菜单。&lt;/p&gt;
+&lt;h3 id=&#34;kickstart-文件&#34;&gt;Kickstart 文件
+&lt;/h3&gt;&lt;p&gt;浏览器中查看 &lt;code&gt;http://192.168.1.11/2.txt&lt;/code&gt; 的画面对应 &lt;code&gt;kickstart.txt&lt;/code&gt;&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt; 1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 2
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 3
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 4
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 5
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 6
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 7
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 8
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 9
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;10
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;11
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;12
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;13
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;14
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;15
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;16
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;17
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;18
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-markdown&#34; data-lang=&#34;markdown&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;auth --enableshadow --passalgo=sha512
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;text
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;firstboot --enable
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;ignoredisk --only-use=sda
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;keyboard --vckeymap=us --xlayouts=&amp;#39;us&amp;#39;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;lang en_US.UTF-8
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;network  --hostname=localhost.localdomain
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;rootpw 123456
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;firewall --disable
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;selinux --disable
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;timezone --utc Asia/Shanghai
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;clearpart --none --initlabel
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;reboot
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;%packages
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;ni&#34;&gt;@core&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;ni&#34;&gt;@base&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;net-tools
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;%end
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt;1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;2
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;3
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;4
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-markdown&#34; data-lang=&#34;markdown&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;gh&#34;&gt;# 现代 CentOS/RHEL 7/8/9 菜单中常见的写法
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;append initrd=centos7.3/&lt;span class=&#34;sb&#34;&gt;`initrd.img`&lt;/span&gt; ip=dhcp \
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    inst.repo=ftp://192.168.1.29/pub/centos7.3 \
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    inst.ks=http://192.168.1.11/2.txt
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;•	&lt;code&gt;inst.repo &lt;/code&gt;指定安装源（&lt;code&gt;FTP/HTTP/NFS&lt;/code&gt; 等）；&lt;code&gt;inst.ks&lt;/code&gt; 指定 &lt;code&gt;Kickstart 文件&lt;/code&gt;。
+•	如果菜单只写了 inst.repo，Anaconda 仍可进入交互安装；加上 inst.ks 且 ks 完整时，才会完全无人值守。
+•	如果 ks 里的安装源与 inst.repo 不一致，&lt;code&gt;命令行 inst.repo 通常优先&lt;/code&gt;；排查时不要只看 ks 文件。
+•	Kickstart 的&lt;code&gt;路径不要写错&lt;/code&gt;：文件在 Web/HTTP 服务器上时要确认 &lt;code&gt;URL&lt;/code&gt; 能直接&lt;code&gt;访问、权限可读、防火墙放行&lt;/code&gt;。&lt;/p&gt;
+&lt;p&gt;Anaconda 是安装程序，Kickstart 是安装回答文件；ks= 是旧别名，inst.ks= 更明确。实验的 kickstart.txt 只能作为旧模板参考，缺少 bootloader/autopart 且含明文弱密码；要真正自动安装，必须修正 ks 并在菜单里传入 inst.ks。&lt;/p&gt;
+&lt;h2 id=&#34;安装syslinux软件包&#34;&gt;安装syslinux软件包
+&lt;/h2&gt;&lt;p&gt;PXE 的 BIOS 引导器 pxelinux.0 来自&lt;code&gt; syslinux 软件包&lt;/code&gt;；实验还安装了一个跟 &lt;code&gt;FAT &lt;/code&gt;文件系统有关的 mtools。&lt;/p&gt;
+&lt;p&gt;下面我们就需要在192.1681.29 TFTP服务器上安装syslinux启动加载器&lt;/p&gt;
+&lt;h3 id=&#34;syslinux-是一个套件&#34;&gt;syslinux 是一个套件
+&lt;/h3&gt;&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E5%AE%89%E8%A3%85syslinux%E5%90%AF%E5%8A%A8%E5%8A%A0%E8%BD%BD%E5%99%A8.png&#34;
+	width=&#34;832&#34;
+	height=&#34;428&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E5%AE%89%E8%A3%85syslinux%E5%90%AF%E5%8A%A8%E5%8A%A0%E8%BD%BD%E5%99%A8_hu_bd278ab3ac9b8cb.png 480w, https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E5%AE%89%E8%A3%85syslinux%E5%90%AF%E5%8A%A8%E5%8A%A0%E8%BD%BD%E5%99%A8_hu_ec4d7e504195ca4d.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;安装 syslinux：rpm -qi syslinux（4.05-13.el7）及 rpm -ql 输出&#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;194&#34;
+		data-flex-basis=&#34;466px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt;1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;2
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;3
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;4
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;5
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-markdown&#34; data-lang=&#34;markdown&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;syslinux 是一个引导加载器套件，常见成员包括：
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;•	syslinux：从 FAT 文件系统本地引导。
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;•	extlinux：从 ext2/ext3/ext4 等文件系统引导。
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;•	pxelinux：PXE 网络引导，本实验用到的 pxelinux.0 就在这里。
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;•	isolinux：从 ISO 9660 光盘引导，CentOS 安装光盘的 BIOS 引导菜单就是 isolinux。
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;h3 id=&#34;syslinux-405-13el7安装和查看&#34;&gt;syslinux-4.05-13.el7安装和查看：
+&lt;/h3&gt;&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt;1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;2
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;3
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;4
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-markdown&#34; data-lang=&#34;markdown&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;yum -y install syslinux
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;rpm -qi syslinux
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;rpm -ql syslinux
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;rpm -ql syslinux | grep -i pxelinux
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/rpm-ql.png&#34;
+	width=&#34;675&#34;
+	height=&#34;406&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/rpm-ql_hu_c29e2c0631b52fdf.png 480w, https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/rpm-ql_hu_4c9839dd279fd89e.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34; rpm -ql syslinux 输出：/usr/bin、/usr/share/doc 等 &#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;166&#34;
+		data-flex-basis=&#34;399px&#34;
+	
+&gt;
+&lt;img src=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/syslinux%E6%96%87%E6%A1%A3list.png&#34;
+	width=&#34;832&#34;
+	height=&#34;490&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/syslinux%E6%96%87%E6%A1%A3list_hu_211b80c874f0c24.png 480w, https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/syslinux%E6%96%87%E6%A1%A3list_hu_1134c6fb1cce6b4.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34; /usr/share/syslinux 下的模块文件列表 &#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;169&#34;
+		data-flex-basis=&#34;407px&#34;
+	
+&gt;
+&lt;img src=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/syslinux%E7%9A%84pxelinux.png&#34;
+	width=&#34;1274&#34;
+	height=&#34;284&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/syslinux%E7%9A%84pxelinux_hu_810bdc64acb537e6.png 480w, https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/syslinux%E7%9A%84pxelinux_hu_8691f5af1ef4a295.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34; 在 /usr/share/syslinux 中定位 pxelinux.0 &#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;448&#34;
+		data-flex-basis=&#34;1076px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;rpm -qi 查看版本、描述；
+rpm -ql 列出包内文件,展示了 /usr/share/syslinux 下的大量模块；可以看到 gpxelinux.0 和 pxelinux.0 同时存在。
+实验要用的是 pxelinux.0。
+pxelinux.0 会依赖同目录下的模块与配置，比如 ldlinux.c32、menu.c32（不同 syslinux 版本依赖不同）；因此实验把&lt;code&gt; /usr/share/syslinux/*&lt;/code&gt; 全部拷贝到 &lt;code&gt;TFTP 根目录&lt;/code&gt;，虽然不够精简，但能保证模块齐全。&lt;/p&gt;
+&lt;h3 id=&#34;syslinux启动加载器这个软件包是用来做什么的&#34;&gt;&lt;code&gt;syslinux&lt;/code&gt;启动加载器，这个软件包是用来做什么的？
+&lt;/h3&gt;&lt;p&gt;还记得我们讲PXE原理的时候说，要从TFTP服务器上下载那个名字怪怪的&lt;code&gt;pxelinux.0&lt;/code&gt;这个文件，这个文件，就是&lt;code&gt;syslinux这个启动加载器的其中一个文件&lt;/code&gt;，当然还有其他的文件，那我们先看一下它的安装吧，它的安装很简单：&lt;/p&gt;
+&lt;p&gt;你如果通过&lt;code&gt; yum -y&lt;/code&gt;的话，它会把一些，它所需要的一些依赖包，比如说mtools等等，也都给安装完。
+安装完以后我们得做实验的，还要做研究的，比如我们看一下这个软件包的信息，这里面包括它的一些版本啊，一些描述啊等等。&lt;/p&gt;
+&lt;p&gt;它的描述说&lt;code&gt;syslinux它是一个套件&lt;/code&gt;，它是一个&lt;code&gt;引导加载器&lt;/code&gt;，它支持 &lt;code&gt;DOS FAT Linux ext2/3&lt;/code&gt; 等多种文件系统，也支持IOS 这种光盘介质，安装完了以后，通过ql，看一下syslinux里面代理了哪些软件包，因为你要知道这些软件包装在哪里，随后我们要把一下相应的一些文件复制到TFTP的根下&lt;/p&gt;
+&lt;h3 id=&#34;tftp-前的实验环境&#34;&gt;&lt;code&gt;TFTP&lt;/code&gt; 前的实验环境：
+&lt;/h3&gt;&lt;p&gt;这是我已经做好的一个实验环境，&lt;code&gt;rpm &lt;/code&gt;，它这个包啊我已经装完了，我们 就 &lt;code&gt;rpm -ql syslinux &lt;/code&gt;  回车
+&lt;img src=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/rpm-ql.png&#34;
+	width=&#34;675&#34;
+	height=&#34;406&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/rpm-ql_hu_c29e2c0631b52fdf.png 480w, https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/rpm-ql_hu_4c9839dd279fd89e.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34; rpm -ql syslinux 输出：/usr/bin、/usr/share/doc 等 &#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;166&#34;
+		data-flex-basis=&#34;399px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;我们看一下东西比较多哈，你看一下它里边有什么，这里边有一些&lt;code&gt;/usr/bin/&lt;/code&gt;下的一些文件这个我们用不着&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/syslinux%E6%96%87%E6%A1%A3list.png&#34;
+	width=&#34;832&#34;
+	height=&#34;490&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/syslinux%E6%96%87%E6%A1%A3list_hu_211b80c874f0c24.png 480w, https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/syslinux%E6%96%87%E6%A1%A3list_hu_1134c6fb1cce6b4.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34; syslinux文档list &#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;169&#34;
+		data-flex-basis=&#34;407px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;还有一些与&lt;code&gt;文档有关的(/doc/)&lt;/code&gt;，比如说你想写菜单怎么来写，你如果想用 ISO 来做 Linux 来引导的时候怎么来做，你都可以看它的这个帮助里边，实际上最主要的是我们要拷贝一些这样的一些文件，就是&lt;code&gt;usr/share&lt;/code&gt;下边的这样一些文件&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/syslinux%E7%9A%84pxelinux.png&#34;
+	width=&#34;1274&#34;
+	height=&#34;284&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/syslinux%E7%9A%84pxelinux_hu_810bdc64acb537e6.png 480w, https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/syslinux%E7%9A%84pxelinux_hu_8691f5af1ef4a295.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34; syslinux的pxelinux&#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;448&#34;
+		data-flex-basis=&#34;1076px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt;1
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-markdown&#34; data-lang=&#34;markdown&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;这里边有一些是与菜单有关的，有一些是与我配置文件有关的，比如说我们找一下我们那个叫 pxelinux，然后是我们来看一下,实际上我们要找这个&lt;span class=&#34;sb&#34;&gt;`pxelinux.0`&lt;/span&gt;这个文件
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;&lt;code&gt;syslinux&lt;/code&gt; 是引导器套件，&lt;code&gt;pxelinux.0&lt;/code&gt; 是 &lt;code&gt;BIOS PXE&lt;/code&gt; 的引导器；&lt;code&gt;mtools&lt;/code&gt; 是 FAT 工具，&lt;code&gt;不是 PXE 的核心&lt;/code&gt;。把所有 &lt;code&gt;syslinux 模块拷到 TFTP 根目录&lt;/code&gt;，保证模块齐全；现代环境用最小复制并考虑 UEFI/iPXE。&lt;/p&gt;
+&lt;h2 id=&#34;ftp-服务器配置与安装介质&#34;&gt;FTP 服务器配置与安装介质
+&lt;/h2&gt;&lt;p&gt;好&lt;code&gt;syslinux&lt;/code&gt;  软件包我们安装完了，下面我们就需要在 &lt;code&gt;192.168.1.29&lt;/code&gt; 这个机器上，我们再来&lt;code&gt;配置 FTP 服务器&lt;/code&gt;，同时我们把 &lt;code&gt;centOS7.3&lt;/code&gt; 的一些安装文件也&lt;code&gt;拷贝&lt;/code&gt;到这个 &lt;code&gt;FTP&lt;/code&gt; 服务器上，我在 &lt;code&gt;193.168.1.29 TFTP&lt;/code&gt; 上我可以通过&lt;code&gt;yum -y install vsftpd&lt;/code&gt;，这个大家比较熟悉的 &lt;code&gt;FTP&lt;/code&gt; 服务器的这个&lt;code&gt;组件安装&lt;/code&gt;，安装完了以后，我准备把我 &lt;code&gt;centOS 7.3 的安装文件&lt;/code&gt;，&lt;code&gt;拷贝&lt;/code&gt;到这个&lt;code&gt; FTP&lt;/code&gt; 的它的&lt;code&gt;根目录&lt;/code&gt;下，那我们看一下我这个准备 centOS 7.3 安装文件的过程，首先我在这个 FTP 的&lt;code&gt;anonymous&lt;/code&gt; 就匿名账户可以访问的 &lt;code&gt;pub &lt;/code&gt;下，我也不改它目录了，就默认情况下这个目录，是 anonymous，就匿名账户的话它可以来访问，我在场景里面我可能将来以后通过这个里面有 7.3 啊或者是呃 7.2 啊或者是 ubuntu啊或者等等，其他的，我干脆我在&lt;code&gt;/pub/下面建一些不同的目录&lt;/code&gt;，方便以后我这个环境可以部署其他的操作系统。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/FTP%E6%9C%8D%E5%8A%A1%E5%99%A8%E9%85%8D%E7%BD%AE.png&#34;
+	width=&#34;832&#34;
+	height=&#34;422&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/FTP%E6%9C%8D%E5%8A%A1%E5%99%A8%E9%85%8D%E7%BD%AE_hu_ea0e06079f1aced5.png 480w, https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/FTP%E6%9C%8D%E5%8A%A1%E5%99%A8%E9%85%8D%E7%BD%AE_hu_1f046c92bd57dc96.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34; FTP服务器配置&#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;197&#34;
+		data-flex-basis=&#34;473px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;安装介质有几百 MB 到几 GB，不适合用 &lt;code&gt;TFTP&lt;/code&gt; 传输。FTP 在实验（CentOS 7.3 / Windows 2003）是很常见的选择：安装快、可以匿名访问、&lt;code&gt;vsftpd 配置简单&lt;/code&gt;。现代的替代方案是 &lt;code&gt;HTTP/HTTPS&lt;/code&gt;，原理相同，只是协议不同。&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt; 1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 2
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 3
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 4
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 5
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 6
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 7
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 8
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 9
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;10
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;11
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-markdown&#34; data-lang=&#34;markdown&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;yum -y install vsftpd
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;mkdir /var/ftp/pub/centos7.3
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;cp -r &lt;span class=&#34;sb&#34;&gt;`/mnt/cdrom/*`&lt;/span&gt; /var/ftp/pub/centos7.3/
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;chmod -R 755 /var/ftp/pub/
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;systemctl start vsftpd
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;systemctl enable vsftpd  &lt;span class=&#34;ni&#34;&gt;#自启动&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;firewall-cmd --add-service=ftp --permanent
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;firewall-cmd --reload
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;测试：浏览器打开 ftp://192.168.1.29/pub/centos7.3
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;我建了这个目录了以后，我把我的光盘里边的，就是我已经 &lt;code&gt;mount&lt;/code&gt; 到&lt;code&gt;/mnt/cdrom/*&lt;/code&gt;下面，&lt;code&gt;所有的光盘这个目录&lt;/code&gt;，全部考到了我&lt;code&gt;新建这个文件夹/var/ftp/pub/centos7.3里头&lt;/code&gt;，然后我更改的它的一些权限&lt;code&gt;chmod -R 755 /var/ftp/pub/&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;对于我们的这个场景里边可能还会需要一些额外的配置，这里面包括我的&lt;code&gt;防火墙的配置&lt;/code&gt;，另外我希望我的 &lt;code&gt;FTP&lt;/code&gt; 服务器是&lt;code&gt;自动启动&lt;/code&gt;的，由于我是CentOS 7.3，所以说我可以通过 &lt;code&gt;systemctl &lt;/code&gt;来控制 &lt;code&gt;vsftpd&lt;/code&gt; 的它的一个&lt;code&gt;自动启动的状态&lt;/code&gt;。&lt;/p&gt;
+&lt;p&gt;另外通过 firewall command、这个命令来添加一个 &lt;code&gt;FTP &lt;/code&gt;的服务，好，你直接做完了以后，一定要做一个测试，你要保证，你的 &lt;code&gt;FTP&lt;/code&gt; 服务器，是可以访问的，比如说最简单的，我打开我浏览器，这就是我的呃拷贝到这个 FTP 匿名账户可以访问的这个目录下。&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt;1
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-markdown&#34; data-lang=&#34;markdown&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;测试：&lt;span class=&#34;sb&#34;&gt;`浏览器打开`&lt;/span&gt; ftp://192.168.1.29/pub/centos7.3
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;其中 /mnt/cdrom 是已经&lt;code&gt;挂载的 CentOS 7.3 安装盘&lt;/code&gt;。复制完成后，&lt;code&gt;/var/ftp/pub/centos7.3 就是安装树&lt;/code&gt;，FTP URL 为 ftp://192.168.1.29/pub/centos7.3。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/CentOS%E7%9A%84%E7%B4%A2%E5%BC%95.png&#34;
+	width=&#34;458&#34;
+	height=&#34;338&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/CentOS%E7%9A%84%E7%B4%A2%E5%BC%95_hu_adcbfef08547c667.png 480w, https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/CentOS%E7%9A%84%E7%B4%A2%E5%BC%95_hu_31495d068d77408a.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34; CentOS的索引&#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;135&#34;
+		data-flex-basis=&#34;325px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;上图是浏览器访问 FTP 目录的结果，可以看到 &lt;code&gt;repodata&lt;/code&gt;、&lt;code&gt;images&lt;/code&gt;、&lt;code&gt;isolinux&lt;/code&gt;、&lt;code&gt;EFI&lt;/code&gt;、&lt;code&gt;.treeinfo&lt;/code&gt; 等&lt;code&gt;安装树内容&lt;/code&gt;。对 CentOS 7.3 来说，至少要有 &lt;code&gt;.treeinfo&lt;/code&gt; 和&lt;code&gt; repodata&lt;/code&gt;，&lt;code&gt;安装程序才能把它识别为安装源&lt;/code&gt;。&lt;/p&gt;
+&lt;h3 id=&#34;web--ftp--的instrepo--instks&#34;&gt;Web / FTP  的inst.repo &amp;amp; inst.ks
+&lt;/h3&gt;&lt;p&gt;实验用 Web 服务器 192.168.1.11 放 Kickstart，而 FTP 服务器 192.168.1.29 放 CentOS 7.3 安装介质；内核参数里用 &lt;code&gt;inst.repo=ftp://192.168.1.29/pub/centos7.3 指定安装源&lt;/code&gt;，用 &lt;code&gt;inst.ks=http://192.168.1.11/2.txt 指定 Kickstart&lt;/code&gt;。两个 URL 分别指向不同的服务，&lt;code&gt;注意不要写混&lt;/code&gt;&lt;/p&gt;
+&lt;h3 id=&#34;ftp-的细节与排错&#34;&gt;FTP 的细节与排错
+&lt;/h3&gt;&lt;p&gt;•	匿名访问：实验的 &lt;code&gt;vsftpd&lt;/code&gt; 使用默认匿名配置，浏览器能直接打开 /pub/centos7.3。生产环境建议禁用匿名、使用认证，或者直接改用 &lt;code&gt;HTTP&lt;/code&gt;。
+•	防火墙：FTP 21/tcp 只是控制连接，数据连接还涉及主动/被动端口；如果防火墙只开了 21，浏览器能登录但列目录可能卡住。实验为了演示，通常直接放行 ftp service；现代更推荐 HTTP。
+•	权限：&lt;code&gt;chmod -R 755 /var/ftp/pub/&lt;/code&gt; 让匿名用户能读取；如果文件权限/父目录 execute 位不对，vsftpd 返回 550。
+•	SELinux：实验环境关闭 SELinux；开启的现代环境还要检查 ftpd_full_access、文件上下文和 firewalld。
+•	安装树完整性：&lt;code&gt;.treeinfo 缺失&lt;/code&gt;、&lt;code&gt;repodata 损坏&lt;/code&gt;、&lt;code&gt;ISO 复制不完整&lt;/code&gt;，都会让 &lt;code&gt;Anaconda 找不到仓库&lt;/code&gt;。
+现代对照：RHEL 8/9 依然可以使用 FTP，但通常更推荐 &lt;code&gt;HTTP/HTTPS&lt;/code&gt; 提供安装树；也可以把 Kickstart 和安装树都放在 HTTP 上，减少协议和防火墙端口。无论用哪种协议，内核参数里的 inst.repo 和 Anaconda 实际访问的 URL 必须一致。&lt;/p&gt;
+&lt;h3 id=&#34;ftp-一句话&#34;&gt;FTP 一句话：
+&lt;/h3&gt;&lt;p&gt;FTP 只是“提供安装树”的一种方式；实验用 vsftpd 提供 CentOS 7.3 安装文件，用 Web 提供 Kickstart。理解 FTP 的目录、URL、权限和防火墙后，换成 HTTP 也是同样的安装源配置思路。&lt;/p&gt;
+&lt;h2 id=&#34;tftp-服务器配置&#34;&gt;TFTP 服务器配置
+&lt;/h2&gt;&lt;p&gt;TFTP 服务器是&lt;code&gt; PXE 的核心&lt;/code&gt;。它不需要很大容量，但必须把正确的文件放在正确的目录：&lt;code&gt;pxelinux.0&lt;/code&gt;、&lt;code&gt;菜单配置&lt;/code&gt;、&lt;code&gt;内核&lt;/code&gt;和 &lt;code&gt;initrd&lt;/code&gt; 缺一不可。花了大量时间在 &lt;code&gt;rpm -ql、rpm -qc、ls&lt;/code&gt; 上，就是为了让这些路径完全对上。&lt;/p&gt;
+&lt;h3 id=&#34;安装-tftp-server-并理解服务&#34;&gt;安装 tftp-server 并理解服务
+&lt;/h3&gt;&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/TFTP%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%9C%8D%E5%8A%A1%E9%85%8D%E7%BD%AE.png&#34;
+	width=&#34;832&#34;
+	height=&#34;430&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/TFTP%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%9C%8D%E5%8A%A1%E9%85%8D%E7%BD%AE_hu_741fa5b9268bec77.png 480w, https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/TFTP%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%9C%8D%E5%8A%A1%E9%85%8D%E7%BD%AE_hu_5323a419be9cc500.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34; TFTP服务器服务配置 &#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;193&#34;
+		data-flex-basis=&#34;464px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;我们看一下它tftp，服务器的配置包括了&lt;code&gt;有服务器的安装&lt;/code&gt;yum -y install tftp-server，&lt;code&gt;配置 PXE所需要的文件&lt;/code&gt;，以及来创建我们&lt;code&gt; PXE启动的引导菜单&lt;/code&gt;default menu.c32等等。&lt;/p&gt;
+&lt;p&gt;配置 PXE所需要的文件:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt;1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;2
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;3
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;4
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;5
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;6
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;7
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-markdown&#34; data-lang=&#34;markdown&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;cp -r /usr/share/syslinux/* /var/lib/tftpboot/
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;mkdir /var/lib/tftpboot/pxelinux.cfg
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;vi /var/lib/tftpboot/pxelinux.cfg/default
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;mkdir /var/lib/tftpboot/centos7.3
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;cp /mnt/cdrom/images/pxeboot/vmlinuz /var/lib/tftpboot/centos7.3/
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;cp /mnt/cdrom/images/pxeboot/&lt;span class=&#34;sb&#34;&gt;`initrd.img`&lt;/span&gt; /var/lib/tftpboot/centos7.3/
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;Tftp 服务器的安装是很简单的，我们可以通过 yum -y install tftp-server。我们作为学习的话，你安装完了以后不要急于往下面来做，你可以来做一些考察性的操作&lt;/p&gt;
+&lt;p&gt;我们还切到咱们那个实验环境，rpm -qi tftp-server这里边告诉我们这个 tftp 协议的一些描述:
+&lt;img src=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/rpm-qi.png&#34;
+	width=&#34;832&#34;
+	height=&#34;326&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/rpm-qi_hu_88101a307359c4cd.png 480w, https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/rpm-qi_hu_c1f57615d5f97927.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34; rpm -qi tftp-server 查询包信息 &#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;255&#34;
+		data-flex-basis=&#34;612px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/tftp%E5%8D%8F%E8%AE%AE%E6%8F%8F%E8%BF%B0.png&#34;
+	width=&#34;832&#34;
+	height=&#34;500&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/tftp%E5%8D%8F%E8%AE%AE%E6%8F%8F%E8%BF%B0_hu_7df40238c3e8d6da.png 480w, https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/tftp%E5%8D%8F%E8%AE%AE%E6%8F%8F%E8%BF%B0_hu_2a5629bcb0cb3800.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34; rpm -qi tftp-server 输出 &#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;166&#34;
+		data-flex-basis=&#34;399px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;然后我们可以再看一下，它的安装文件都有哪些，我们可以 rpm -ql tftp-server 对不对，我们看一下这个服务器的组件 list, 这里边他介绍了我有哪些服务啊，我的一些帮助文件，我的一些配置文件，&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/tftp%E7%BB%84%E4%BB%B6list.png&#34;
+	width=&#34;832&#34;
+	height=&#34;410&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/tftp%E7%BB%84%E4%BB%B6list_hu_d029872cdfcd7aa3.png 480w, https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/tftp%E7%BB%84%E4%BB%B6list_hu_5c42792c192872f5.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34; rpm -ql tftp-server：服务文件、帮助、/var/lib/tftpboot&#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;202&#34;
+		data-flex-basis=&#34;487px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/rpm-ql.png&#34;
+	width=&#34;675&#34;
+	height=&#34;406&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/rpm-ql_hu_c29e2c0631b52fdf.png 480w, https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/rpm-ql_hu_4c9839dd279fd89e.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34; rpm -ql tftp-server：服务文件、帮助、/var/lib/tftpboot &#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;166&#34;
+		data-flex-basis=&#34;399px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;我们可以通过 rpm -qc tftp-server,我们看一下它的 configure file，我们可以看到唉这是它列出来的:&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/rpm-qc.png&#34;
+	width=&#34;832&#34;
+	height=&#34;120&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/rpm-qc_hu_87968f7cb90d92ce.png 480w, https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/rpm-qc_hu_fd73a4308d6f4aca.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34; rpm -qc tftp-server：/etc/xinetd.d/tftp &#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;693&#34;
+		data-flex-basis=&#34;1664px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;我们可以cat 一下，你可以看看它里边的一些配置，大家可以暂停一下这里边有一个很重要的一个参数，就是我启用 tftpd 这个守护进程的时候，我给它传递一个参数，这个参数 -s后面的指定的我们这个 tftp 这个文件服务的它的根目录 /var/lib/tftpboot，所以说我们可以看看这个目录里边有什么。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/tftp%E5%8F%82%E6%95%B0.png&#34;
+	width=&#34;832&#34;
+	height=&#34;434&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/tftp%E5%8F%82%E6%95%B0_hu_15f94f1da68c3957.png 480w, https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/tftp%E5%8F%82%E6%95%B0_hu_6f0abc9d4ac3db0a.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;  /etc/xinetd.d/tftp 内容：server_args=-s /var/lib/tftpboot、disable=yes &#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;191&#34;
+		data-flex-basis=&#34;460px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;/etc/xinetd.d/tftp &lt;/code&gt;显示&lt;code&gt;：server_args = -s /var/lib/tftpboot&lt;/code&gt;，这就是 &lt;code&gt;TFTP 的根目录&lt;/code&gt;；&lt;code&gt;disable = yes&lt;/code&gt; 表示由 &lt;code&gt;xinetd 管理时默认未启用&lt;/code&gt;。如果你的系统用 xinetd 管理 TFTP，需要把 disable 改为 no 并重启 xinetd（或按发行版的方式启用）；如果使用 systemd 的 &lt;code&gt;tftp.socket&lt;/code&gt;，则直接启用 socket。
+实验的 CentOS 7.3 里同时能看到 &lt;code&gt;/usr/lib/systemd/system/tftp.service &lt;/code&gt;和 &lt;code&gt;xinetd 的配置&lt;/code&gt;；不同小版本/安装方式可能走不同管理方式。理解目标就行：&lt;code&gt;TFTP 服务必须监听 UDP 69，根目录必须是 /var/lib/tftpboot&lt;/code&gt;。&lt;/p&gt;
+&lt;p&gt;好，这里边是我已经拷贝了有一些，实际上你如果刚装完了以后，这个文件是空的，而这些文件是怎么来的？&lt;/p&gt;
+&lt;p&gt;是我用了 copy 命令:cp -r /usr/share/syslinux/* /var/lib/tftpboot&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt; 1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 2
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 3
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 4
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 5
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 6
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 7
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 8
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 9
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;10
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-markdown&#34; data-lang=&#34;markdown&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;cp -r /usr/share/syslinux/* /var/lib/tftpboot/
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;gh&#34;&gt;# 其中和本实验直接相关的常用文件：
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;gh&#34;&gt;# pxelinux.0   ldlinux.c32   menu.c32   vesamenu.c32   chain.c32
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt; 
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;•	实验做法：全量复制&lt;span class=&#34;sb&#34;&gt;` /usr/share/syslinux/* `&lt;/span&gt;到 TFTP 根目录，简单但会带入很多用不到的模块。
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;•	较精简的做法：至少保留 &lt;span class=&#34;sb&#34;&gt;`pxelinux.0、ldlinux.c32、menu.c32`&lt;/span&gt;（如果用文本菜单）或 vesamenu.c32（如果做图形菜单），以及所需的 chain 模块。
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;•	现代 syslinux 6.04：pxelinux.0 运行时需要同目录的 ldlinux.c32；RHEL 9 也可能使用 syslinux-tftpboot 包。实验的 4.05 较老，但把全部文件复制走也不会缺模块。
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;•	UEFI 不靠 pxelinux：需要 BOOTX64.EFI（shim）+ grubx64.efi + grub.cfg；不要以为复制 pxelinux.0 就能 UEFI 启动。
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;现代 RHEL 8/9 中，syslinux 仍在，但 PXE 场景也越来越多地使用 iPXE（ipxe.efi/undionly.kpxe）和 UEFI HTTP Boot。理解 pxelinux 的配置方式，对读老教程、维护老机房仍然很有用。
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;我将 syslinux 我们那个引导加载器这个目录下的所有的文件我拷贝到这个目录下，当然我这个目录下并不是说所有文件都一定要用于 PXE 的启动，我也懒省事儿，我哗啦把所有东西都拷到这个/var/lib/tftpboot&lt;/p&gt;
+&lt;p&gt;TFTP 服务器由 tftp-server 软件包提供，守护进程是 /usr/sbin/in.tftpd。课件先安装包、查看包信息、列出文件、查看配置文件：&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt;1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;2
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;3
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;4
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-markdown&#34; data-lang=&#34;markdown&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;yum -y install tftp-server
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;rpm -qi tftp-server
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;rpm -ql tftp-server
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;rpm -qc tftp-server
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;h3 id=&#34;准备-tftp-根目录与文件&#34;&gt;准备 TFTP 根目录与文件
+&lt;/h3&gt;&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/tftp%E6%96%87%E4%BB%B6%E7%94%B1%E6%9D%A5.png&#34;
+	width=&#34;832&#34;
+	height=&#34;314&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/tftp%E6%96%87%E4%BB%B6%E7%94%B1%E6%9D%A5_hu_8bf4b9469228626c.png 480w, https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/tftp%E6%96%87%E4%BB%B6%E7%94%B1%E6%9D%A5_hu_ba9358b6fec325de.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34; 复制 syslinux 文件后的 /var/lib/tftpboot 列表 &#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;264&#34;
+		data-flex-basis=&#34;635px&#34;
+	
+&gt;
+&lt;img src=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/tftp%E6%96%87%E4%BB%B6%E7%94%B1%E6%9D%A5%E4%BA%8C.png&#34;
+	width=&#34;832&#34;
+	height=&#34;620&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/tftp%E6%96%87%E4%BB%B6%E7%94%B1%E6%9D%A5%E4%BA%8C_hu_712da9d8e836429.png 480w, https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/tftp%E6%96%87%E4%BB%B6%E7%94%B1%E6%9D%A5%E4%BA%8C_hu_897143b555b7f37b.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34; 复制后的文件列表（更多模块） &#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;134&#34;
+		data-flex-basis=&#34;322px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;h3 id=&#34;tftp命令步骤&#34;&gt;TFTP命令步骤
+&lt;/h3&gt;&lt;p&gt;安装后 /var/lib/tftpboot 初始是空的（或只有你创建的目录），执行步骤是：&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt;1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;2
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;3
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;4
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;5
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;6
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;7
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-markdown&#34; data-lang=&#34;markdown&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;cp -r /usr/share/syslinux/* /var/lib/tftpboot/
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;mkdir /var/lib/tftpboot/pxelinux.cfg
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;vi /var/lib/tftpboot/pxelinux.cfg/default
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;mkdir /var/lib/tftpboot/centos7.3
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;cp /mnt/cdrom/images/pxeboot/vmlinuz /var/lib/tftpboot/centos7.3/
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;cp /mnt/cdrom/images/pxeboot/&lt;span class=&#34;sb&#34;&gt;`initrd.img`&lt;/span&gt; /var/lib/tftpboot/centos7.3/
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;开始时，ls /var/lib/tftpboot 只有 centos7.3 目录；通过复制 syslinux 文件后的列表（包括 pxelinux.0、menu.c32、ldlinux.c32 等）。这些文件来自 /usr/share/syslinux，所以 syslinux 包的安装是前置条件。&lt;/p&gt;
+&lt;p&gt;TFTP 课件配置展示：
+&lt;img src=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/TFTP%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%9C%8D%E5%8A%A1%E9%85%8D%E7%BD%AE.png&#34;
+	width=&#34;832&#34;
+	height=&#34;430&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/TFTP%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%9C%8D%E5%8A%A1%E9%85%8D%E7%BD%AE_hu_741fa5b9268bec77.png 480w, https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/TFTP%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%9C%8D%E5%8A%A1%E9%85%8D%E7%BD%AE_hu_5323a419be9cc500.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34; TFTP服务器服务配置 &#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;193&#34;
+		data-flex-basis=&#34;464px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;进入 pxelinux.cfg/default 编辑的命令：&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt;1
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-markdown&#34; data-lang=&#34;markdown&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;vi /var/lib/tftpboot/pxelinux.cfg/default
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;创建 centos7.3 并复制内核/initrd 的命令：&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt;1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;2
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;3
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-markdown&#34; data-lang=&#34;markdown&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;mkdir /var/lib/tftpboot/centos7.3
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;cp /mnt/cdrom/images/pxeboot/vmlinuz /var/lib/tftpboot/centos7.3/
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;cp /mnt/cdrom/images/pxeboot/&lt;span class=&#34;sb&#34;&gt;`initrd.img`&lt;/span&gt; /var/lib/tftpboot/centos7.3/
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;启动/启用 TFTP 服务：&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt;1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;2
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-markdown&#34; data-lang=&#34;markdown&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;systemctl start tftp
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;systemctl enable tftp
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;h3 id=&#34;注意tftp几个路径点&#34;&gt;注意TFTP几个路径点：
+&lt;/h3&gt;&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt;1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;2
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;3
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;4
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;5
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-markdown&#34; data-lang=&#34;markdown&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;•	&lt;span class=&#34;sb&#34;&gt;`pxelinux.0`&lt;/span&gt; 放在 TFTP 根 &lt;span class=&#34;sb&#34;&gt;`/var/lib/tftpboot`&lt;/span&gt;/；pxelinux.cfg/default 放在 &lt;span class=&#34;sb&#34;&gt;`pxelinux.cfg/ 子目录`&lt;/span&gt;；内核和 initrd 放在 &lt;span class=&#34;sb&#34;&gt;`centos7.3/ 子目录`&lt;/span&gt;。
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;•	pxelinux.cfg 目录名必须准确；default 是文件名。配置示例文件叫 pxe-defult.txt，那是拼写错误，实际部署时必须改名为 default。
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;•	内核路径 centos7.3/vmlinuz 和 centos7.3/&lt;span class=&#34;sb&#34;&gt;`initrd.img`&lt;/span&gt; 要跟 TFTP 根目录下的实际路径一致；如果改了目录名，菜单里的 kernel/append 也要改。
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;•	ldlinux.c32 是较新 syslinux 的必需模块； syslinux 4.05 把全部模块都拷过去，避免缺件。
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;实验使用了 /mnt/cdrom/images/pxeboot/ 下的内核和 initrd；在某些镜像里也可能用 /mnt/isolinux/，以实际 ISO 目录为准。
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;h3 id=&#34;启动-tftp-并排查验证&#34;&gt;启动 TFTP 并排查验证
+&lt;/h3&gt;&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt;1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;2
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;3
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;4
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;5
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;6
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-markdown&#34; data-lang=&#34;markdown&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;systemctl start tftp
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;systemctl enable tftp
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;gh&#34;&gt;# 或在现代系统上：
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;systemctl enable --now tftp.socket
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;ss -lunp &amp;#39;sport = :69&amp;#39;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;systemctl status tftp
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;最后的启动命令是 systemctl start tftp / systemctl enable tftp。现代 RHEL 8/9 推荐 tftp.socket，由 socket 激活 in.tftpd；不要只看到服务没有常驻就以为失败，socket 监听也算正常。
+验证时最直接的办法是 TCP/UDP 端口检查和实际传输：&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt;1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;2
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;3
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;4
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;5
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-markdown&#34; data-lang=&#34;markdown&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;ss -lunp &amp;#39;sport = :69&amp;#39;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;tftp 192.168.1.29
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;tftp&amp;gt; binary
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;tftp&amp;gt; get pxelinux.0
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;tftp&amp;gt; quit
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;如果 get 返回 file not found，优先检查 TFTP 根目录、文件名大小写和权限；如果 timeout，优先检查服务是否监听、防火墙 69/udp、客户端与服务器是否同一网络。&lt;/p&gt;
+&lt;h3 id=&#34;tftp目录结构&#34;&gt;TFTP目录结构
+&lt;/h3&gt;&lt;table&gt;
+	&lt;thead&gt;
+			&lt;tr&gt;
+					&lt;th&gt;路径&lt;/th&gt;
+					&lt;th&gt;用途&lt;/th&gt;
+					&lt;th&gt;实验是否必需&lt;/th&gt;
+			&lt;/tr&gt;
+	&lt;/thead&gt;
+	&lt;tbody&gt;
+			&lt;tr&gt;
+					&lt;td&gt;&lt;code&gt;/var/lib/tftpboot/pxelinux.0&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;BIOS PXE 第一阶段引导器&lt;/td&gt;
+					&lt;td&gt;必需&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;&lt;code&gt;/var/lib/tftpboot/pxelinux.cfg/default&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;默认启动菜单/配置文件&lt;/td&gt;
+					&lt;td&gt;必需&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;&lt;code&gt;/var/lib/tftpboot/menu.c32&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;文本菜单模块（如果使用 menu）&lt;/td&gt;
+					&lt;td&gt;课程菜单必需&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;&lt;code&gt;/var/lib/tftpboot/ldlinux.c32&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;syslinux 模块（较新版本必需）&lt;/td&gt;
+					&lt;td&gt;建议保留&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;&lt;code&gt;/var/lib/tftpboot/centos7.3/vmlinuz&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;CentOS 7.3 内核&lt;/td&gt;
+					&lt;td&gt;必需&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;&lt;code&gt;/var/lib/tftpboot/centos7.3/&lt;/code&gt;initrd.img``&lt;/td&gt;
+					&lt;td&gt;CentOS 7.3 安装 initramfs&lt;/td&gt;
+					&lt;td&gt;必需&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;&lt;code&gt;/var/lib/tftpboot/BOOTX64.EFI&lt;/code&gt; 等&lt;/td&gt;
+					&lt;td&gt;UEFI shim/GRUB/grub.cfg&lt;/td&gt;
+					&lt;td&gt;现代 UEFI 场景&lt;/td&gt;
+			&lt;/tr&gt;
+	&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;TFTP 服务器的关键不是“装包”，而是路径：pxelinux.0 在根，pxelinux.cfg/default 在子目录，内核/initrd 在 centos7.3/，菜单里的路径也要一致。TFTP 启动后要确认 UDP 69 在监听，并用客户端实际下载文件验证。&lt;/p&gt;
+&lt;h3 id=&#34;default&#34;&gt;default
+&lt;/h3&gt;&lt;p&gt;目录下了，然后你需要在这个目录下创建一个新的文件夹，注意这个文件夹你必须叫 &lt;code&gt;pxelinux.cfg&lt;/code&gt;，注意这个是一个文件夹，然后在这个文件夹中你创建一个文本文件&lt;code&gt;default&lt;/code&gt;,这个文本文件是干什么用的？&lt;/p&gt;
+&lt;p&gt;就是客户端 PXE 客户端 UUT ，它执行了 pxelinux.0 以后，它还会从这个&lt;code&gt;/var/lib/tftpboot&lt;/code&gt;目录下去下载一些文件，其中有一个文件是,他如果前面有优先级，他去找符合自己的 &lt;code&gt;ID/SN&lt;/code&gt; 的，符合自己Mac的，如果这些东西都没有的话，默认的它要用到它&lt;code&gt;default&lt;/code&gt;，所以说我啊,这个实验环境我没有做一些精细化的控控制，就是所有的客户端都会拿这个文件&lt;code&gt;default&lt;/code&gt;，那这个文件就是我要后边要配置的引导菜单或者叫配置文件 cfg&lt;/p&gt;
+&lt;h4 id=&#34;pxelinux0-查找配置的标准顺序&#34;&gt;pxelinux.0 查找配置的标准顺序
+&lt;/h4&gt;&lt;p&gt;&lt;code&gt;pxelinux.0&lt;/code&gt; 是 &lt;code&gt;BIOS PXE&lt;/code&gt; 的 &lt;code&gt;Syslinux 网络引导程序&lt;/code&gt;，由网卡 PXE ROM 下载执行。它在 TFTP 上的 &lt;code&gt;pxelinux.cfg&lt;/code&gt; 目录按顺序尝试：UUID、带 &lt;code&gt;01-&lt;/code&gt; 前缀格式化后的 MAC、客户端 IP 的十六进制（逐步截断），最后&lt;code&gt; default&lt;/code&gt;。&lt;/p&gt;
+&lt;p&gt;从 TFTP 的 &lt;code&gt;pxelinux.cfg/&lt;/code&gt; 依次尝试，找到第一个存在的文件就停止：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;客户端 UUID&lt;/strong&gt;（PXE 栈上报的，小写标准 UUID 格式；部分老 BIOS 无效）
+&lt;code&gt;pxelinux.cfg/b8945908-d6a6-41a9-611d-74a6ab80b83d&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;MAC 地址&lt;/strong&gt;：以太网 ARP type=1，文件名 &lt;code&gt;01-&lt;/code&gt; + MAC，冒号换成 &lt;code&gt;-&lt;/code&gt;、小写
+例 MAC &lt;code&gt;88:99:AA:BB:CC:DD&lt;/code&gt; → &lt;code&gt;pxelinux.cfg/01-88-99-aa-bb-cc-dd&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;分配到的 IP，转为大写十六进制&lt;/strong&gt;；找不到就从尾部逐位删掉继续试（网段分组）
+例 &lt;code&gt;192.0.2.91&lt;/code&gt; → &lt;code&gt;C000025B&lt;/code&gt;，接着试 &lt;code&gt;C000025&lt;/code&gt;、&lt;code&gt;C00002&lt;/code&gt; ……&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h3 id=&#34;tftp-设成自动启动&#34;&gt;&lt;code&gt;TFTP&lt;/code&gt; 设成自动启动
+&lt;/h3&gt;&lt;p&gt;我们这个先做完，然后再往下的话，我需要在这个&lt;code&gt;/var/lib/tftpboot/&lt;/code&gt;  &lt;code&gt;boot&lt;/code&gt; 这个目录下，我需要把 CentOS 7.3 的内核文件就是或者叫内核压缩文件:&lt;code&gt;vmlinuz&lt;/code&gt;，以及我的已经初始化的 &lt;code&gt;RAM disk&lt;/code&gt; 的镜像文件:&lt;code&gt;initrd.img&lt;/code&gt; ，就是它的根文件系统要拷贝到这个/var/lib/tftpboot/centos7.3目录下，这个根据你自己的需要，然后我希望将来我这个环境里边可能会部署多个操作系统，那他们的内核文件和&lt;code&gt;RAM Disk&lt;/code&gt;的这个镜像文件是不一样的，所以说我在这个下面创建了一个什么？&lt;/p&gt;
+&lt;p&gt;创建了一个文件夹/centos7.3，然后分门别类来作为一些拷贝。&lt;/p&gt;
+&lt;p&gt;好，那这这个做完了以后，你就把 tftp 设成自动启动&lt;/p&gt;
+&lt;h2 id=&#34;pxe-启动菜单配置&#34;&gt;PXE 启动菜单配置
+&lt;/h2&gt;&lt;p&gt;菜单&lt;code&gt;menu.c32&lt;/code&gt;是 PXE 的&lt;code&gt;“交互层”&lt;/code&gt;。实验菜单用的是 &lt;code&gt;pxelinux&lt;/code&gt; 的 menu.c32，配置文件是&lt;code&gt; /var/lib/tftpboot/pxelinux.cfg/default&lt;/code&gt;。逐行讲了 &lt;code&gt;default、prompt、timeout、ONTIMEOUT、&lt;/code&gt;menu title&lt;code&gt;、label、menu label、&lt;/code&gt;menu default&lt;code&gt;、kernel、append、localboot&lt;/code&gt;，这一章按这些指令重排。&lt;/p&gt;
+&lt;h3 id=&#34;配置文件menuc32-与全局指令&#34;&gt;配置文件、menu.c32 与全局指令
+&lt;/h3&gt;&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E9%85%8D%E7%BD%AEPXE%E6%9C%8D%E5%8A%A1%E5%99%A8.png&#34;
+	width=&#34;832&#34;
+	height=&#34;412&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E9%85%8D%E7%BD%AEPXE%E6%9C%8D%E5%8A%A1%E5%99%A8_hu_acc7b8e9cf1b05ee.png 480w, https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E9%85%8D%E7%BD%AEPXE%E6%9C%8D%E5%8A%A1%E5%99%A8_hu_e14d2bc2099569f9.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34; 配置 PXE 菜单：default menu.c32、prompt 0、timeout 300、ONTIMEOUT local 及示例菜单 &#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;201&#34;
+		data-flex-basis=&#34;484px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;最重要的,是我们的这个操作就是如何来配置我的 &lt;code&gt;PXE 的启动的菜单&lt;/code&gt;
+这个菜单配置文件里边的这些设置值，大家可以看一下 syslinux里边man 帮助，其中有详细的说明，就着我做这个实验，我给大家简单过一下，这里边有一个 &lt;code&gt;default menu.c32&lt;/code&gt;，这是一个什么&lt;/p&gt;
+&lt;p&gt;这就是说，我们现在这个程序&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt; 1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 2
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 3
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 4
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 5
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 6
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 7
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 8
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 9
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;10
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;11
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;12
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-markdown&#34; data-lang=&#34;markdown&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;default menu.c32
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;prompt 0
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;timeout 300
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;ONTIMEOUT local
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;sb&#34;&gt;`menu title`&lt;/span&gt; ########## PXE Boot Menu ##########
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;label linux
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  menu label ^Install system
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  &lt;span class=&#34;sb&#34;&gt;`menu default`&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  kernel centos7.3/vmlinuz
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  append initrd=centos7.3/&lt;span class=&#34;sb&#34;&gt;`initrd.img`&lt;/span&gt; ip=dhcp inst.repo=ftp://192.168.1.29/pub/centos7.3
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;逐项解释：
+•	&lt;code&gt;default menu.c32&lt;/code&gt;：告诉 pxelinux 加载 menu.c32 菜单模块，而不是直接显示原始 boot: 提示符。
+•	&lt;code&gt;prompt 0&lt;/code&gt;：关闭 pxelinux 的命令行 boot: 提示符。它不会禁用菜单；菜单仍然会显示、仍然可以用方向键选择。prompt 1 才会出现 boot: 提示符。
+•	&lt;code&gt;timeout 300&lt;/code&gt;：30 秒后自动选择默认项（单位是 1/10 秒）。timeout 0 表示一直等待，不自动启动。
+•	&lt;code&gt;ONTIMEOUT local&lt;/code&gt;：超时后启动 label local（本机硬盘）。实验配置里把默认项设为安装，但超时后走本地启动，避免无人值守时误装。
+•	&lt;code&gt;menu title&lt;/code&gt;：菜单顶部显示的标题，可以改成自己的文字。&lt;/p&gt;
+&lt;h3 id=&#34;anaconda-的-tui&#34;&gt;&lt;code&gt;Anaconda &lt;/code&gt;的 &lt;code&gt;TUI&lt;/code&gt;
+&lt;/h3&gt;&lt;p&gt;你看你要启动这个菜单的程序，它是一个实际上一个 &lt;code&gt;Anaconda 的 TUI&lt;/code&gt;，当然也有一个更漂亮的，比如说有&lt;code&gt;背景图片的 gui&lt;/code&gt;，这时候你可以指定我调用这个菜单了,以后用另外一个还有这样一个，&lt;code&gt;prompt 0&lt;/code&gt;这个中间提示多长时间，就是我中间那个这个提示多长时间，然后一直等着用户的操作（timeout 0）&lt;/p&gt;
+&lt;h3 id=&#34;pxe-boot-menu-蓝色菜单&#34;&gt;&lt;code&gt;PXE Boot Menu &lt;/code&gt;蓝色菜单
+&lt;/h3&gt;&lt;p&gt;然后再往下摊报的就是说等着用户操作，如果要是超时，用户一直没有选择的话，那我是怎么做，我就从本地来引导（ONTIMEOUT local）&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;prompt 0&lt;/code&gt;：关闭 &lt;code&gt;syslinux&lt;/code&gt; 的命令行提示符（boot: 提示符），不会直接跳到 &lt;code&gt;boot&lt;/code&gt;: 等待手动敲内核命令；&lt;code&gt;prompt 1 才会出现 boot&lt;/code&gt;: 命令行。 配合这里 &lt;code&gt;default menu.c32&lt;/code&gt;，它会加载菜单模块，展示图片里这个蓝色选择菜单；timeout 300 倒计时，超时后执行 &lt;code&gt;ONTIMEOUT local（从本地硬盘启动）&lt;/code&gt;。 注意：不是 “禁止选择菜单”，菜单依然可以上下选，只是不给你原始 boot: 命令行。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/TUI%E4%BA%8C.png&#34;
+	width=&#34;752&#34;
+	height=&#34;158&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/TUI%E4%BA%8C_hu_890599f5ccadf4bf.png 480w, https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/TUI%E4%BA%8C_hu_226bd7e6195838d4.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34; PXE Boot Menu 蓝色菜单（Install system 高亮） &#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;475&#34;
+		data-flex-basis=&#34;1142px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;h3 id=&#34;menu-title&#34;&gt;&lt;code&gt;menu title&lt;/code&gt;
+&lt;/h3&gt;&lt;p&gt;然后再往下的是 &lt;code&gt;menu title&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/menu_title.png&#34;
+	width=&#34;616&#34;
+	height=&#34;52&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/menu_title_hu_fb5575790a318ade.png 480w, https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/menu_title_hu_fc82bf8b8ff2befe.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34; menu title 行 &#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;1184&#34;
+		data-flex-basis=&#34;2843px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;就是上面&lt;code&gt;TUI的标题&lt;/code&gt;，这些写的比较简单就是，&lt;code&gt;井号井号井号&lt;/code&gt;，然后写一堆东西，你可以写一些你自己的有个性的一些菜单的名称&lt;/p&gt;
+&lt;h3 id=&#34;vesarescue-与本地启动&#34;&gt;vesa、rescue 与本地启动
+&lt;/h3&gt;&lt;p&gt;菜单还包含三个辅助条目：&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt; 1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 2
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 3
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 4
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 5
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 6
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 7
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 8
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 9
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;10
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;11
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;12
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;13
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-markdown&#34; data-lang=&#34;markdown&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;label vesa
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  menu label Install system with ^basic video driver
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  kernel centos7.3/vmlinuz
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  append initrd=centos7.3/&lt;span class=&#34;sb&#34;&gt;`initrd.img`&lt;/span&gt; ip=dhcp inst.xdriver=vesa nomodeset inst.repo=ftp://192.168.1.29/pub/centos7.3
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;label rescue
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  menu label ^Rescue installed system
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  kernel centos7.3/vmlinuz
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  append initrd=centos7.3/&lt;span class=&#34;sb&#34;&gt;`initrd.img`&lt;/span&gt; rescue
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;label local
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  menu label Boot from ^local drive
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  localboot 0xffff
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;•	&lt;code&gt;vesa&lt;/code&gt;：当显卡驱动/图形模式有问题时，用基本 VGA 驱动安装。i&lt;code&gt;nst.xdriver=vesa、nomodeset &lt;/code&gt;是&lt;code&gt;CentOS 7&lt;/code&gt;时代常见参数。
+•	&lt;code&gt;rescue&lt;/code&gt;：进入救援模式；&lt;code&gt;append ... rescue &lt;/code&gt;会传入相应参数。
+•	&lt;code&gt;local&lt;/code&gt;：&lt;code&gt;localboot 0xffff &lt;/code&gt;表示从&lt;code&gt;本地硬盘启动&lt;/code&gt;。配合 &lt;code&gt;ONTIMEOUT local&lt;/code&gt;，无人值守等待超时后会回到本机硬盘。&lt;/p&gt;
+&lt;p&gt;然后再往下我们来看一下，我这个里边有几个可选项，这时候我们可以在启动的时候可以按上下箭头来进行选择，由于我这个是那种 TUI，所以说&lt;code&gt;没有鼠标&lt;/code&gt;，如果你要是选择图形界面的这个菜单的这个引导程序的话，还可以再用鼠标，那我们再往看来的话，&lt;code&gt;1234 那我针对这 1234 这个选项里面&lt;/code&gt;,&lt;code&gt;有不同不同的 label&lt;/code&gt; 。你看我这个 Label 我给它起个名字，这是标签的名字，这个叫 Linux，然后这个叫 vesa 这个叫做rescue 这个叫 logo这个是你自己定义的名字，它不会再显示在其中:&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/TUI%E4%BA%8C.png&#34;
+	width=&#34;752&#34;
+	height=&#34;158&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/TUI%E4%BA%8C_hu_890599f5ccadf4bf.png 480w, https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/TUI%E4%BA%8C_hu_226bd7e6195838d4.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34; PXE Boot Menu 蓝色菜单 &#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;475&#34;
+		data-flex-basis=&#34;1142px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt;1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;2
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-markdown&#34; data-lang=&#34;markdown&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt; 蓝色菜单就是 menu.c32 的界面；&lt;span class=&#34;sb&#34;&gt;`menu_title.png`&lt;/span&gt;是&lt;span class=&#34;sb&#34;&gt;`menu title`&lt;/span&gt; 行。&lt;span class=&#34;sb&#34;&gt;`menu.c32`&lt;/span&gt; 是&lt;span class=&#34;sb&#34;&gt;`文本菜单`&lt;/span&gt;，&lt;span class=&#34;sb&#34;&gt;`vesamenu.c32 `&lt;/span&gt;是&lt;span class=&#34;sb&#34;&gt;`图形菜单`&lt;/span&gt;，可以配背景图。不同版本的支持不同，但配置结构类似。
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;sb&#34;&gt;` pxelinux `&lt;/span&gt;查找配置文件的顺序通常是从&lt;span class=&#34;sb&#34;&gt;` MAC 地址、IP 十六进制串`&lt;/span&gt;开始，找不到再逐级回退，最后才是 &lt;span class=&#34;sb&#34;&gt;`default`&lt;/span&gt;。实验没有做精细的按机器配置，所以所有客户端都读 default。如果要做“按机器定制”，可以利用这一点。
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;h3 id=&#34;manual-label&#34;&gt;&lt;code&gt;manual label&lt;/code&gt;
+&lt;/h3&gt;&lt;p&gt;如果要是很友好的显示怎么看，这里面就是我们的 &lt;code&gt;manual label&lt;/code&gt; 。&lt;code&gt;Manual label&lt;/code&gt; 里边,比如说第一个 label 叫安装操作系统 &lt;code&gt;install system&lt;/code&gt;，那我希望,这个里边有快捷键，比如说我这个 I是快捷键，你可以摁 I直接跳到这个里边，它需要有高亮显示，所以说你就在前面，你用这个尖角符号 &lt;code&gt;^&lt;/code&gt;来加了前面。好，这是第一个。&lt;/p&gt;
+&lt;p&gt;然后你看下面这个 b 对吧？我的基本的视频驱动&lt;code&gt;basic video driver&lt;/code&gt;，显卡驱动，我希望这个 B 作为快捷方式那怎么做，啊那您就在这个basic 前面这个小 B前面加一个什么？加一个尖角符号。好&lt;/p&gt;
+&lt;p&gt;同样,那我们来看一下,还是是第一个，然后下面&lt;code&gt;menu default&lt;/code&gt; 是什么意思？&lt;/p&gt;
+&lt;p&gt;就是我这么多 label 的时候，你如果不选的话是谁？我这个第一开始启动的时候选项是在哪里，比如说希望我启动的时候默认的选项，就是这个&lt;code&gt;高亮那个条在哪一个&lt;/code&gt; ,就是&lt;code&gt;menu default&lt;/code&gt;显示出来，这个就在 defeat，默认在哪个label&lt;/p&gt;
+&lt;h3 id=&#34;labelmenu-labelkernel-与-append&#34;&gt;&lt;code&gt;label&lt;/code&gt;、&lt;code&gt;menu label&lt;/code&gt;、&lt;code&gt;kernel&lt;/code&gt; 与 &lt;code&gt;append&lt;/code&gt;
+&lt;/h3&gt;&lt;h4 id=&#34;菜单条目的核心是-label&#34;&gt;菜单条目的核心是 label：
+&lt;/h4&gt;&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt;1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;2
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;3
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;4
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;5
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-markdown&#34; data-lang=&#34;markdown&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;label linux
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  menu label ^Install system
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  &lt;span class=&#34;sb&#34;&gt;`menu default`&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  kernel centos7.3/vmlinuz
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  append initrd=centos7.3/&lt;span class=&#34;sb&#34;&gt;`initrd.img`&lt;/span&gt; ip=dhcp inst.repo=ftp://192.168.1.29/pub/centos7.3
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;•	&lt;code&gt;label linux&lt;/code&gt;：给这个条目起一个内部名字，后面 &lt;code&gt;menu default&lt;/code&gt;/ONTIMEOUT 会用这个名字引用。
+•	menu label &lt;code&gt;^&lt;/code&gt;Install system：菜单上显示的文字。^ 后面的字符是快捷键，例如按 I 选择这一项。
+•	&lt;code&gt;menu default&lt;/code&gt;：这个条目是默认高亮项；没有这个标记时，默认项通常由 default 指令或首个 label 决定。
+•	&lt;code&gt;kernel centos7.3/vmlinuz&lt;/code&gt;：指定内核文件；路径相对 TFTP 根目录。
+•	&lt;code&gt;append initrd=centos7.3/&lt;/code&gt;initrd.img&lt;code&gt; ...&lt;/code&gt;：传给内核的参数；initrd= 指定 initramfs 路径，后面跟 ip=dhcp、inst.repo= 等。&lt;/p&gt;
+&lt;h4 id=&#34;initrd-路径&#34;&gt;initrd 路径
+&lt;/h4&gt;&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E7%BA%A2%E5%9C%88%E6%A0%87%E5%87%BAinitrd%E8%B7%AF%E5%BE%84.png&#34;
+	width=&#34;624&#34;
+	height=&#34;166&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E7%BA%A2%E5%9C%88%E6%A0%87%E5%87%BAinitrd%E8%B7%AF%E5%BE%84_hu_6a5503336d24fa68.png 480w, https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E7%BA%A2%E5%9C%88%E6%A0%87%E5%87%BAinitrd%E8%B7%AF%E5%BE%84_hu_71709c10729e45e.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34; 红圈标出 initrd 路径 &#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;375&#34;
+		data-flex-basis=&#34;902px&#34;
+	
+&gt;
+&lt;img src=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/ip=dhcp.png&#34;
+	width=&#34;832&#34;
+	height=&#34;68&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/ip=dhcp_hu_15d9bb044b7cc2ad.png 480w, https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/ip=dhcp_hu_6c470cd3971903be.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34; 红圈标出 initrd 路径 &#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;1223&#34;
+		data-flex-basis=&#34;2936px&#34;
+	
+&gt;
+用红圈强调了 initrd 路径；一定要保证 append initrd=&amp;hellip; 的文件真实存在，且和 kernel 来自同一个 CentOS 7.3 版本。
+&lt;code&gt;ip=dhcp 让内核/initramfs 再次通过 DHCP 获取网络&lt;/code&gt;；inst.repo=ftp://&amp;hellip; 指定安装源。图 46/47 分别是 &lt;code&gt;ip=dhcp&lt;/code&gt; 和 inst.repo= 的局部放大。inst.repo 是较新的写法；旧版菜单里的 method= 只作为历史对照，现代 RHEL 8/9 不要照抄。&lt;/p&gt;
+&lt;h4 id=&#34;回到实验拓扑&#34;&gt;回到实验拓扑
+&lt;/h4&gt;&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E9%80%9A%E8%BF%87PXE%E9%83%A8%E7%BD%B2CentOS.png&#34;
+	width=&#34;832&#34;
+	height=&#34;460&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E9%80%9A%E8%BF%87PXE%E9%83%A8%E7%BD%B2CentOS_hu_726016b60ece992f.png 480w, https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E9%80%9A%E8%BF%87PXE%E9%83%A8%E7%BD%B2CentOS_hu_526a5a36e7907f35.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34; 通过PXE部署CentOS &#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;180&#34;
+		data-flex-basis=&#34;434px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;客户端要从 DHCP 拿到 IP 和 filename，从 192.168.1.29 的 TFTP 取启动文件，从 FTP 取安装树，从 Web .11 取 Kickstart。菜单里的地址和这里的拓扑要一一对应&lt;/p&gt;
+&lt;h2 id=&#34;控制权路径&#34;&gt;控制权路径
+&lt;/h2&gt;&lt;p&gt;然后再往下这两个是很关键的，我这个是一个简化的一个写法。我里边告诉我，引导加载的时候你 &lt;code&gt;pxelinux.0&lt;/code&gt;，&lt;code&gt;pxelinux.0&lt;/code&gt;启动完菜单了以后，我选第一个的话&lt;/p&gt;
+&lt;p&gt;那这样的话这个&lt;code&gt;pxelinux.0&lt;/code&gt;这个程序，会在从 tftp 服务器上，注意啊，是从 tftp 服务器上来下载的这个 Linux 内核的这个文件&lt;code&gt;centos7.3/vmlinuz&lt;/code&gt;，就是我们看一下这个应该叫内核压缩的文件吧，看&lt;code&gt;vmlinuz&lt;/code&gt;后面有个 Z。&lt;/p&gt;
+&lt;p&gt;那对于这个压缩文件，这个&lt;code&gt;centos7.3/vmlinu&lt;/code&gt;内核加载了以后，我需要有 &lt;code&gt;**RAM disk**&lt;/code&gt;：把一段内存当成一块磁盘来用，咱们都知道 Linux 启动的时候，你需要有一个加载到内存的一个小的一个根文件系统，对不对？好，那我也是从这个里边 7.3 这个版本啦, initrd 的这个 &lt;code&gt;RAM disk&lt;/code&gt; 的 &lt;code&gt;image&lt;/code&gt; .&lt;/p&gt;
+&lt;p&gt;把&lt;code&gt;vmlinuz&lt;/code&gt; 和 &lt;code&gt;initrd.img&lt;/code&gt;这两个加载下来。然后再往下的话，我们后续的安装的时候，我这个 PXE 客户端,我要再有一个 IP 地址啊，这时候注意，因为你现在,这个控制权控制是在谁手里的？已经是到这个 Linux 内核了&lt;/p&gt;
+&lt;p&gt;和我们之前的&lt;code&gt;pxelinux.0&lt;/code&gt; 已经没有关系了,注意啊和之前&lt;code&gt;pxelinux.0&lt;/code&gt;已经没有关系，就像接力棒一样，&lt;code&gt;pxelinux.0&lt;/code&gt;把&lt;code&gt;vmlinuz&lt;/code&gt; 和 &lt;code&gt;initrd.img&lt;/code&gt;这个东西加载下来 &amp;amp; 解压缩了以后,把它转起来，把操作系统控制权这个接力棒给了谁了？&lt;/p&gt;
+&lt;p&gt;给了linux内核&lt;code&gt;vmlinuz&lt;/code&gt;，注意这时候已经和&lt;code&gt;pxelinux.0&lt;/code&gt;已经没有关系了，那这时候对于这个内核 Linux 小的内核&lt;code&gt;vmlinuz&lt;/code&gt;，&lt;code&gt;vmlinuz&lt;/code&gt;它的 IP 地址怎么来的？我说还是通过 DHCP 来租用，好这时候, Linux 内核&lt;code&gt;vmlinuz&lt;/code&gt;,再去会发 1个 DHCP 的4 个广播包，来租用 IP 地址&lt;/p&gt;
+&lt;p&gt;好有 IP 了以后，那我们下面你的 Linux 安装的仓库是在哪里？好，这个安装仓库就是 inst.repo 仓库，我这就放到我 &lt;code&gt;192.168.129 &lt;/code&gt;这个机器上&lt;/p&gt;
+&lt;p&gt;就是我前面,我还就通过它，我放了我 &lt;code&gt;192.168.129 &lt;/code&gt;这个机器上&lt;/p&gt;
+&lt;p&gt;啊在这个机器的通过匿名来访问目录 &lt;code&gt;/pub下的CentOS7.3&lt;/code&gt; 这个文件夹，当然实际上你要仔细注意一下的&lt;/p&gt;
+&lt;p&gt;我们这个&lt;code&gt; pxelimu.menu.c32&lt;/code&gt;菜单·和我们标准的安装光盘的这个&lt;code&gt;Anaconda TUI&lt;/code&gt;那个菜单，实际上语法是一样的，比如说我希望说有一些特殊的选卡，我可能支持不很不是很好，那我使用标准的最基本的&lt;code&gt;VGA&lt;/code&gt;的驱动，那你可以再加一个这样一个选项，对不对好&lt;/p&gt;
+&lt;p&gt;如果你说我现在要想，对于这个 Linux，我要做一些应急性的一个救援的操作，那你可以再给这个内核参数里边里边一个参数，&lt;/p&gt;
+&lt;p&gt;如果，我说我想通过本地硬盘来引导的话，可以选择它这个里面有一个交换，就是我将控制权不再是这个linux的内核了，我不再是 pxeLinux，而是交给我本地的，比如说 &lt;code&gt;Windows&lt;/code&gt; 啊等等这个操作来引导的时候，他会有这样的有这样的一些&lt;code&gt;localboot&lt;/code&gt;的等等这种写法&lt;/p&gt;
+&lt;h2 id=&#34;菜单menuc32methoddevfsnomount-与-vnc&#34;&gt;菜单menu.c32：method=、devfs=nomount 与 VNC
+&lt;/h2&gt;&lt;p&gt;好，这是一个我们现在的 pxelinux.0的一个配置文件&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt; 1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 2
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 3
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 4
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 5
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 6
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 7
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 8
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 9
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;10
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;11
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;12
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;13
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;14
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;15
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;16
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;17
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;18
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;19
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;20
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;21
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;22
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;23
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;24
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-markdown&#34; data-lang=&#34;markdown&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;default menu.c32
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;prompt 0
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;timeout 300
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;ONTIMEOUT local
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;sb&#34;&gt;`menu title`&lt;/span&gt; ########## PXE Boot Menu ##########
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;label 1
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;menu label ^1) Install CentOS 7.3 x64 with Local Repo
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;kernel centos7.3/vmlinuz
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;append initrd=centos7.3/&lt;span class=&#34;sb&#34;&gt;`initrd.img`&lt;/span&gt; method=ftp://192.168.1.29/pub/centos7.3 devfs=nomount
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;label 2
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;menu label ^2) Install CentOS 7 x64 with http://mirror.centos.org Repo
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;kernel centos7.3/vmlinuz
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;append initrd=centos7.3/&lt;span class=&#34;sb&#34;&gt;`initrd.img`&lt;/span&gt; method=http://mirror.centos.org/centos/7/os/x86_64/ devfs=nomount ip=dhcp
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;label 3
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;menu label ^3) Install CentOS 7 x64 with Local Repo using VNC
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;kernel centos7.3/vmlinuz
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;append initrd=centos7.3/&lt;span class=&#34;sb&#34;&gt;`initrd.img`&lt;/span&gt; method=ftp://192.168.1.29/pub/centos7.3 devfs=nomount inst.vnc inst.vncpassword=password
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;label 4
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;menu label ^4) Boot from local drive
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;•	&lt;code&gt;method= &lt;/code&gt;是旧参数，现代使用&lt;code&gt; inst.repo=&lt;/code&gt;；RHEL 8/9 文档不再使用 &lt;code&gt;method=&lt;/code&gt;。
+•	&lt;code&gt;devfs=nomount &lt;/code&gt;是极旧的参数，现代不需要；照抄可能被忽略或产生警告。
+•	&lt;code&gt;inst.vnc inst.vncpassword=password&lt;/code&gt; 是 &lt;code&gt;VNC &lt;/code&gt;安装；&lt;code&gt;password&lt;/code&gt; 是弱密码，真实环境要换强密码或改用其他远程安装方式。
+•	&lt;code&gt;method=http://mirror.centos.org/... &lt;/code&gt;依赖外网镜像；教室离线环境应指向本地 &lt;code&gt;ftp://192.168.1.29/pub/centos7.3&lt;/code&gt;。
+•	旧版 label 4 只有&lt;code&gt; menu label&lt;/code&gt;，没有 localboot 行；如果选它可能无法启动本地盘。新版 &lt;code&gt;label local &lt;/code&gt;补上了。
+•	旧版没有 &lt;code&gt;inst.ks&lt;/code&gt;，也没有 inst.repo；它属于“老式 PXE 安装”的写法。实验正文的新版则用 &lt;code&gt;inst.repo&lt;/code&gt;。&lt;/p&gt;
+&lt;p&gt;菜单配置的核心是：&lt;code&gt;default menu.c32&lt;/code&gt; 加菜单模块；&lt;code&gt;prompt 0、timeout、ONTIMEOUT &lt;/code&gt;控制交互；label/menu label/&lt;code&gt;menu default&lt;/code&gt; 定义条目；kernel/append 指定内核和启动参数；&lt;code&gt;localboot &lt;/code&gt;负责本地启动。旧版的&lt;code&gt; method=&lt;/code&gt; 和 &lt;code&gt;devfs=nomount &lt;/code&gt;只用于历史对照。&lt;/p&gt;
+&lt;h3 id=&#34;method是什么&#34;&gt;&lt;code&gt;method&lt;/code&gt;是什么
+&lt;/h3&gt;&lt;p&gt;在早期的时候，还有一些其他版本，我们来看一下。这里边，比如说大家会看到和之前的有一些参数，哈比如说&lt;code&gt;method&lt;/code&gt;的是什么什么什么？&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt;1
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-markdown&#34; data-lang=&#34;markdown&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;sb&#34;&gt;`method=`&lt;/span&gt;ftp://192.168.1.29/pub/centos7.3
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;这个是我以前的一个实验，大家会可以看到唉我还可以除了本地的安装介质（&lt;code&gt;ftp://193.168.1.29/pub/centos7.3）&lt;/code&gt;以外，我还可以通过 CentOS 的&lt;code&gt; mirror.centos.org&lt;/code&gt;里边来进行安装&lt;/p&gt;
+&lt;h3 id=&#34;菜单menuc32不是-anacondaprompt-0-也不是禁用菜单&#34;&gt;菜单&lt;code&gt;menu.c32&lt;/code&gt;不是 &lt;code&gt;Anaconda``，prompt 0&lt;/code&gt; 也不是禁用菜单
+&lt;/h3&gt;&lt;h4 id=&#34;两个高频误解&#34;&gt;两个高频误解
+&lt;/h4&gt;&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt;1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;2
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-markdown&#34; data-lang=&#34;markdown&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;k&#34;&gt;1.&lt;/span&gt; 蓝色界面是&lt;span class=&#34;sb&#34;&gt;` pxelinux`&lt;/span&gt; 的 &lt;span class=&#34;sb&#34;&gt;`menu.c32`&lt;/span&gt;，不是 &lt;span class=&#34;sb&#34;&gt;`Anaconda 的 TUI`&lt;/span&gt;；&lt;span class=&#34;sb&#34;&gt;`Anaconda `&lt;/span&gt;要等&lt;span class=&#34;sb&#34;&gt;`内核/initramfs `&lt;/span&gt;起来后才出现。
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;k&#34;&gt;2.&lt;/span&gt; &lt;span class=&#34;sb&#34;&gt;`prompt 0 `&lt;/span&gt;只是&lt;span class=&#34;sb&#34;&gt;`去掉`&lt;/span&gt;最原始的 boot: 命令行提示，不会禁用菜单；&lt;span class=&#34;sb&#34;&gt;`prompt 1`&lt;/span&gt; 才会显示 boot: 提示符。 
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;实验的 &lt;code&gt;menu.c32 &lt;/code&gt;是&lt;code&gt;文本菜单&lt;/code&gt;，主要用&lt;code&gt;键盘选择&lt;/code&gt;；&lt;code&gt;vesamenu.c32&lt;/code&gt; 可以做&lt;code&gt;图形化菜单/背景图&lt;/code&gt;。不要把“图形菜单”和“Anaconda 图形安装界面”混为一谈。
+补充一个容易混淆的点：CentOS 安装光盘的 BIOS 引导菜单是 isolinux，和 &lt;code&gt;pxelinux&lt;/code&gt; 同属 syslinux 家族&lt;code&gt;，使用同一套 &lt;/code&gt;label/kernel/append &lt;code&gt;配置语法；所以在 BIOS 层面&lt;/code&gt;说&lt;code&gt;“PXE 菜单和安装光盘菜单语法同源”&lt;/code&gt;是成立的。但光盘的 UEFI 菜单是 GRUB，且无论 &lt;code&gt;pxelinux &lt;/code&gt;还是&lt;code&gt;isolinux&lt;/code&gt;都不是 &lt;code&gt;Anaconda TUI&lt;/code&gt;。&lt;/p&gt;
+&lt;p&gt;###&lt;code&gt; 多级菜单&lt;/code&gt;与多系统引导&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;PXE 菜单&lt;/code&gt;不仅可以装&lt;code&gt; Linux&lt;/code&gt;，还可以做多系统引导。实验提到：一级菜单可以选 &lt;code&gt;Linux、FreeBSD、Windows&lt;/code&gt;；选了 Linux 后再进入二级菜单，选择 CentOS、RHEL、SUSE 等。&lt;/p&gt;
+&lt;p&gt;这个里边详细的配置，建议大家还是看 pxelinux，也就准确来讲是应该叫 syslinux系统引导加载器的Man帮助，然后了解一些这种菜单的一些用途&lt;/p&gt;
+&lt;p&gt;比如说你希望有多级菜单，先进来先选 Linux，还是选 FreeBSD，还是选择 &lt;code&gt;Windows&lt;/code&gt;，然后进到 Linux 里面再出现二级菜单，你是装 CentOS 啊，红帽，然后SUSE啊等等，你可以自己再来选，
+`&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;** FreeBSD**`：类 Unix 操作系统，不是 Linux，服务器、网关常用，支持 PXE 网络安装启动。&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;** SUSE（发音 /ˈsuːzə/，苏泽）**&lt;/code&gt;：SUSE Linux，知名企业版 Linux，SLES 是它的企业服务器版本，同样支持 PXE 批量部署。&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;Windows&lt;/code&gt;：PXE 引导 Windows 通常需要 Windows 部署工具/WinPE 启动镜像；它不走 Linux 的 pxelinux.cfg/default 语义，但可以由 PXE 网络启动后加载相应的引导镜像。&lt;/li&gt;
+&lt;li&gt;实现方式：多级菜单通常由一级菜单选中后加载另一份&lt;code&gt; pxelinux&lt;/code&gt; 配置，或由菜单模块/chain 模块切换到另一个引导程序；具体语法和模块支持随&lt;code&gt; syslinux 版本不同&lt;/code&gt;，面试时说清“概念 + 分层配置”即可。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;PXE 可以&lt;code&gt;“一套服务器部署多种操作系统”&lt;/code&gt;的原因是：菜单只是选择&lt;code&gt;不同的内核/引导器/安装源&lt;/code&gt;；&lt;code&gt;真正装什么，由后续的 bootloader 和安装程序决定&lt;/code&gt;。&lt;/p&gt;
+&lt;p&gt;这个里边实际上有很多丰富多彩的配置，这样，pxe 的启动菜单都已经配置完了，我们还会有一些随后的收尾的操作，这里边就是你检查一下与 pxe 这个解决方案有关的一些服务组件，是否作为一个自动启动。&lt;/p&gt;
+&lt;p&gt;另外它的中间的防火墙的一些配置，这个都是与pxe有关的组件，你要做一些后续的检查。&lt;/p&gt;
+&lt;h2 id=&#34;anaconda-gui-和-anaconda-tui-和-menuc32-区别&#34;&gt;Anaconda GUI 和 Anaconda TUI 和 menu.c32 区别
+&lt;/h2&gt;&lt;h3 id=&#34;1-vesamenuc32引导菜单内核还没启动&#34;&gt;1. vesamenu.c32（引导菜单，内核还没启动）
+&lt;/h3&gt;&lt;p&gt;带背景图的 PXE/syslinux 引导选择界面，只是选启动项。
+&lt;img src=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/menu32.png&#34;
+	width=&#34;640&#34;
+	height=&#34;480&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/menu32_hu_541f59bf63de3cd1.png 480w, https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/menu32_hu_d5dc9eae36e40ff4.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34; menu32 &#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;133&#34;
+		data-flex-basis=&#34;320px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;h3 id=&#34;2-anaconda-gui安装程序图形界面内核加载之后&#34;&gt;2. Anaconda GUI（安装程序图形界面，内核加载之后）
+&lt;/h3&gt;&lt;ul&gt;
+&lt;li&gt;第一步：欢迎语言选择
+&lt;img src=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/AnacondaGUI.png&#34;
+	width=&#34;800&#34;
+	height=&#34;600&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/AnacondaGUI_hu_466279cb24426d75.png 480w, https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/AnacondaGUI_hu_6ecbbd14f99c3f10.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34; Anaconda GUI &#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;133&#34;
+		data-flex-basis=&#34;320px&#34;
+	
+&gt;&lt;/li&gt;
+&lt;li&gt;核心主页面：&lt;strong&gt;安装摘要（Installation Summary）&lt;/strong&gt;，就是大家说的 Anaconda 图形，时区、磁盘、软件源、网络都在这里配置：
+&lt;img src=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/AnacondaGUI2.png&#34;
+	width=&#34;750&#34;
+	height=&#34;561&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/AnacondaGUI2_hu_9b76a3234cce942d.png 480w, https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/AnacondaGUI2_hu_567ec5a408231fca.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34; Anaconda GUI &#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;133&#34;
+		data-flex-basis=&#34;320px&#34;
+	
+&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&#34;3-anaconda-tui文本-curses-界面text-参数触发&#34;&gt;3. Anaconda TUI（文本 curses 界面，&lt;code&gt;text&lt;/code&gt; 参数触发）
+&lt;/h3&gt;&lt;p&gt;没有 X 图形，菜单是字符交互，服务器串口/无显卡常用：
+&lt;img src=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/AnacondaTUI.png&#34;
+	width=&#34;722&#34;
+	height=&#34;402&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/AnacondaTUI_hu_cb9b4c7e8c9fc193.png 480w, https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/AnacondaTUI_hu_3e4e53b2e7cdb034.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34; Anaconda GUI &#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;179&#34;
+		data-flex-basis=&#34;431px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;h3 id=&#34;时序区分&#34;&gt;时序区分
+&lt;/h3&gt;&lt;ol&gt;
+&lt;li&gt;&lt;code&gt;vesamenu.c32&lt;/code&gt; / &lt;code&gt;menu.c32&lt;/code&gt; → 引导器阶段（syslinux）&lt;/li&gt;
+&lt;li&gt;选中 → 加载 &lt;code&gt;vmlinuz + &lt;/code&gt;initrd.img``，内核启动&lt;/li&gt;
+&lt;li&gt;拉起 Anaconda → 出现上面的 GUI / TUI&lt;/li&gt;
+&lt;/ol&gt;
+&lt;ul&gt;
+&lt;li&gt;如果写 &lt;code&gt;inst.ks&lt;/code&gt; 全自动，Anaconda 直接静默跑，不会弹出这个图形面板；&lt;/li&gt;
+&lt;li&gt;光盘一开始那个黑底的 &lt;code&gt;Install CentOS7&lt;/code&gt; 也是 syslinux（isolinux）引导菜单，&lt;strong&gt;不属于 Anaconda&lt;/strong&gt;。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&#34;案例分析&#34;&gt;案例分析
+&lt;/h3&gt;&lt;p&gt;在这章当中我们共同学习了以下内容，首先我们学习了 pxe的原理和应用场景，然后我们通过 pxe 部署了 center S7.3，给大家做了一个演示和实验&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E6%A1%88%E4%BE%8B.png&#34;
+	width=&#34;802&#34;
+	height=&#34;446&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E6%A1%88%E4%BE%8B_hu_3ce06f09fbe36873.png 480w, https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E6%A1%88%E4%BE%8B_hu_6bdfa06ccec9723d.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34; 案例 &#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;179&#34;
+		data-flex-basis=&#34;431px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;那具体测试，我们这个环境是到底是否成功？&lt;code&gt;我这个里边就不给大家做演示了&lt;/code&gt;，我给大家说我是在 三个环境中  通过了测试，比如说我在一个台式机里边，我忘看型号了，反正是一个 I7 的一个台式机，然后&lt;code&gt;裸机来做这个部署是成功的&lt;/code&gt;。&lt;/p&gt;
+&lt;p&gt;在 &lt;code&gt;KVM&lt;/code&gt;里边&lt;code&gt;创建了一个虚拟机&lt;/code&gt;，是成功的。在VMware，注意啊是VMware vSphere威斯菲尔中，我创建了一个虚拟机，也成功了部署了 CentOS7.3，但是这里边有一个，但是啊就是在第四个场景里边，我用VMware work station vSphere 12，或者大家用的是VMware work也行，在 12 这个版本上安装CentOS7.3 的时候，就失败了，停到哪里？停到这里边：
+这个排错我想留给大家，希望大家排出来以后能够分享出来，然后给我留一下言，说一下你分享的地址，大家可以来想一下，我给大家提示一下，看看从哪个方向来做排查。&lt;/p&gt;
+&lt;h2 id=&#34;接力棒&#34;&gt;接力棒
+&lt;/h2&gt;&lt;p&gt;&lt;code&gt;我一个网卡上面&lt;/code&gt;，&lt;code&gt;有 PXE的客户端&lt;/code&gt;，&lt;code&gt;启动了以后&lt;/code&gt;，他先去&lt;code&gt;DHCP得到 IP 地址&lt;/code&gt;对不对？然后再向&lt;code&gt; tftp 服务器&lt;/code&gt;去&lt;code&gt;下载&lt;/code&gt;一个叫 &lt;code&gt;pxelinux.0&lt;/code&gt; 这个文件，然后再去读&lt;code&gt; default这个配置文件&lt;/code&gt;，从 default 的配置文件里面，我们选择说我要装 CentOS7.3，这时候会下载，我们 Linux 内核的那个 Z 那个文件vmlinuz，然后再加载一个让ram disk那个镜像文件&lt;code&gt;initrd.img&lt;/code&gt;，&lt;/p&gt;
+&lt;p&gt;注意啊，这种控制权第一开始是在&lt;code&gt; pxe 的网卡芯片&lt;/code&gt;上，对不对？然后下载这个文件了以后，控制权或者叫接力棒转给p&lt;code&gt;xelinux.0&lt;/code&gt;文件了，对不对？然后又加载了 &lt;code&gt;Linux内核vmlinuz&lt;/code&gt;了以后，那这个控制权又是在&lt;code&gt; Linux 内核vmlinuz&lt;/code&gt;上来，所以说，你只要一加载完&lt;code&gt; Linux 内核vmlinuz&lt;/code&gt;了以后，那和你前期的 &lt;code&gt;pxelinux.0 就没有什么太大关系了&lt;/code&gt;，只不过你在&lt;code&gt;给内核参数里边&lt;/code&gt;，你所&lt;code&gt;指定的这些参数里边会有差异&lt;/code&gt;。所以说大家在排错的时候，要从这个思路上来走&lt;/p&gt;
+&lt;h3 id=&#34;排查步骤&#34;&gt;排查步骤
+&lt;/h3&gt;&lt;h3 id=&#34;先区分产品vsphere-与-workstation&#34;&gt;先区分产品：vSphere 与 &lt;code&gt;Workstation&lt;/code&gt;
+&lt;/h3&gt;&lt;p&gt;实验口述中把“VMware Workstation 12”和“VMware vSphere”混在一起了。两者不是同一个产品：
+•	VMware vSphere：企业服务器虚拟化平台，核心是 ESXi（裸机 Hypervisor）+ vCenter Server（集中管理），实验测试中它成功了。
+•	&lt;code&gt;VMware Workstation&lt;/code&gt;：桌面虚拟化软件，用于在&lt;code&gt;个人电脑上跑虚拟机&lt;/code&gt;；失败的是&lt;code&gt; Workstation 12&lt;/code&gt;。
+•	&lt;code&gt;KVM&lt;/code&gt;：&lt;code&gt;Linux 内核自带的开源虚拟化&lt;/code&gt;；和 vSphere 一样都是企业/机房常见虚拟化方案，实验在 KVM 上也成功过。
+•	同样是“VMware”，虚拟网卡（E1000/VMXNET3）、磁盘控制器、固件类型和虚拟硬件版本可能完全不同；排错要针对具体产品版本。
+这个区分本身就是面试常问点：vSphere 是 ESXi + vCenter 的企业平台；Workstation 是桌面级虚拟化软件。&lt;/p&gt;
+&lt;h3 id=&#34;如何定位这个-dracut-报错&#34;&gt;如何定位这个 dracut 报错
+&lt;/h3&gt;&lt;p&gt;&lt;code&gt;dracut-initqueue timeout&lt;/code&gt; 表示内核已经启动、initramfs 正在运行，但它没有在预期时间内找到需要的安装源/根设备；&lt;code&gt;/dev/root does not exist &lt;/code&gt;进一步说明 initramfs 阶段的根设备没有解析出来。看到这两行，首先可以判断：&lt;code&gt;不是 PXE 网卡阶段的问题，而是内核/initramfs 之后的问题&lt;/code&gt;。
+可能的原因很多，不能只凭一张截图下结论。可以从下面几个方向排查：
+•	内核与 initrd 不匹配 / 路径不对：确认 kernel 与 initrd= 指向同一个 CentOS 7.3 版本，文件名、目录、大小写都正确；没有把 &lt;code&gt;initrd.img&lt;/code&gt; 写错/截断。
+•	安装源 inst.repo 不可达：检查 FTP 服务、防火墙、IP 路由；在客户端 initramfs 里能否 ping 192.168.1.29、访问 ftp://&amp;hellip;/pub/centos7.3。
+•	虚拟机硬件/驱动：VMware Workstation 12 的虚拟磁盘控制器（LSI Logic、BusLogic、SATA、NVMe）或虚拟网卡类型（E1000、VMXNET3）可能不在 initrd 的驱动集合中；换控制器/网卡类型测试。
+•	VM 的启动顺序/ISO：确认不是从错误的 ISO/旧内核启动；确认虚拟机的 CD/ISO 没有干扰。
+•	旧菜单参数：如果使用的是旧版 method=/devfs=nomount 菜单，确认换成 inst.repo=；method= 在较新的安装器中可能被忽略。
+•	Kickstart/root 设备：如果已经安装了系统，首次重启出现 /dev/root does not exist，则要检查分区/LVM/initrd 生成，不是 PXE 的问题。实验截图上下文是“安装时失败”，优先按安装源/驱动/内核参数查。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E9%85%8D%E7%BD%AEPXE%E6%9C%8D%E5%8A%A1%E5%99%A8.png&#34;
+	width=&#34;832&#34;
+	height=&#34;412&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E9%85%8D%E7%BD%AEPXE%E6%9C%8D%E5%8A%A1%E5%99%A8_hu_acc7b8e9cf1b05ee.png 480w, https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E9%85%8D%E7%BD%AEPXE%E6%9C%8D%E5%8A%A1%E5%99%A8_hu_e14d2bc2099569f9.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34; 配置 PXE 菜单：default menu.c32、prompt 0、timeout 300、ONTIMEOUT local 及示例菜单 &#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;201&#34;
+		data-flex-basis=&#34;484px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;菜单配置和失败案例的关系是：如果测试时用的是旧版 method= 菜单，建议改用 inst.repo=；如果是新版菜单仍失败，再重点查 VM 硬件和 initrd。核心就是沿着“PXE → 内核 → initramfs → 安装源”的控制权接力分段定位。&lt;/p&gt;
+&lt;h3 id=&#34;常见错误速查&#34;&gt;常见错误速查
+&lt;/h3&gt;&lt;table&gt;
+	&lt;thead&gt;
+			&lt;tr&gt;
+					&lt;th&gt;现象&lt;/th&gt;
+					&lt;th&gt;可能原因&lt;/th&gt;
+					&lt;th&gt;排查动作&lt;/th&gt;
+			&lt;/tr&gt;
+	&lt;/thead&gt;
+	&lt;tbody&gt;
+			&lt;tr&gt;
+					&lt;td&gt;客户端拿不到 IP&lt;/td&gt;
+					&lt;td&gt;DHCP 未启动/地址池耗尽/有第二个 DHCP&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;ss -lunp &#39;sport = :67&#39;&lt;/code&gt;；抓包；检查地址池和网段&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;拿到 IP 但 PXE-E53/No boot filename&lt;/td&gt;
+					&lt;td&gt;066/067 或 next-server/filename 未下发；class 未命中&lt;/td&gt;
+					&lt;td&gt;检查 Windows 066/067、ISC next-server/filename、dnsmasq dhcp-boot&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;PXE-E32 TFTP timeout&lt;/td&gt;
+					&lt;td&gt;TFTP 未监听/防火墙 69/udp/服务器地址错&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;ss -lunp &#39;sport = :69&#39;&lt;/code&gt;；&lt;code&gt;systemctl status tftp&lt;/code&gt;；检查 69/udp&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;TFTP file not found&lt;/td&gt;
+					&lt;td&gt;文件不在根目录/文件名大小写/子目录路径错&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;ls -l /var/lib/tftpboot&lt;/code&gt;；检查 pxelinux.0、pxelinux.cfg/default&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;pxelinux 找不到配置&lt;/td&gt;
+					&lt;td&gt;pxelinux.cfg 目录名/default 文件名错&lt;/td&gt;
+					&lt;td&gt;目录必须是 pxelinux.cfg；文件名为 default&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;菜单模块不显示&lt;/td&gt;
+					&lt;td&gt;menu.c32 未复制或 default 里 menu.c32 写错&lt;/td&gt;
+					&lt;td&gt;复制 menu.c32；检查第一行&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;下载内核/initrd 失败&lt;/td&gt;
+					&lt;td&gt;路径错/文件缺失/文件名大小写/pxelinux 菜单路径不对&lt;/td&gt;
+					&lt;td&gt;检查 kernel/append initrd= 与 TFTP 目录&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;内核启动后 dracut timeout&lt;/td&gt;
+					&lt;td&gt;安装源不可达、initrd/内核不匹配、驱动缺失&lt;/td&gt;
+					&lt;td&gt;检查 inst.repo、网络、initrd 版本、VM 硬件/驱动&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;找不到 Kickstart&lt;/td&gt;
+					&lt;td&gt;菜单未传入 ks/URL 错/HTTP 不可达&lt;/td&gt;
+					&lt;td&gt;检查 &lt;code&gt;inst.ks=&lt;/code&gt;、Web 服务、权限、URL&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;FTP 浏览器能访问，安装器不能&lt;/td&gt;
+					&lt;td&gt;FTP 数据端口/防火墙/被动模式/认证&lt;/td&gt;
+					&lt;td&gt;检查 21/tcp 和数据端口；优先改用 HTTP&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;安装后不能启动&lt;/td&gt;
+					&lt;td&gt;bootloader/分区/引导顺序问题&lt;/td&gt;
+					&lt;td&gt;检查 Kickstart 是否包含 bootloader/分区；UEFI/BIOS 引导项&lt;/td&gt;
+			&lt;/tr&gt;
+	&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;h3 id=&#34;日志与诊断入口&#34;&gt;日志与诊断入口
+&lt;/h3&gt;&lt;p&gt;•	服务端：DHCP 日志/租约、systemctl status tftp/dhcpd/vsftpd/httpd、journalctl。
+•	客户端 PXE 阶段：屏幕上的 PXE-E32/E53、TFTP 错误；DHCP 抓包。
+•	客户端内核阶段：dracut 日志、rdsosreport.txt、emergency shell；可以 journalctl -b 或查看控制台。
+•	Anaconda 阶段：/tmp/anaconda.log、/tmp/packaging.log、/tmp/ks-script*.log；按 Ctrl+Alt+F2 切 shell。
+•	安装后：/root/anaconda-ks.cfg、/root/ks-post.log、journalctl、dmesg.&lt;/p&gt;
+&lt;p&gt;排错的关键不是背命令，而是按控制权接力定位：
+PXE 固件 → DHCP → TFTP → pxelinux → 内核/initramfs → 安装源 → Anaconda。
+实验的 VMware Workstation 12 失败属于“内核/initramfs 阶段找不到根/安装源”的范畴，应优先查内核/initrd/硬件驱动/安装源，而不是继续调 TFTP。&lt;/p&gt;
+&lt;h2 id=&#34;知识闭环&#34;&gt;知识闭环
+&lt;/h2&gt;&lt;table&gt;
+	&lt;thead&gt;
+			&lt;tr&gt;
+					&lt;th&gt;模块&lt;/th&gt;
+					&lt;th&gt;你应该能回答的问题&lt;/th&gt;
+			&lt;/tr&gt;
+	&lt;/thead&gt;
+	&lt;tbody&gt;
+			&lt;tr&gt;
+					&lt;td&gt;PXE 概述&lt;/td&gt;
+					&lt;td&gt;PXE 是什么？为什么需要？和裸金属/Ironic 什么关系？&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;PXE 原理&lt;/td&gt;
+					&lt;td&gt;DHCP 给什么？TFTP 下载什么？pxelinux 如何找配置？控制权什么时候交给内核？为什么有两次 DHCP？&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;实验部署&lt;/td&gt;
+					&lt;td&gt;Windows/ISC/dnsmasq 怎么配置 66/67？syslinux 提供哪些文件？FTP/TFTP 怎么放？菜单怎么写？&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;排错&lt;/td&gt;
+					&lt;td&gt;拿到 IP 但拿不到文件查哪里？dracut timeout 查哪里？旧版 &lt;code&gt;method=&lt;/code&gt; 和新版 &lt;code&gt;inst.repo&lt;/code&gt; 有什么区别？&lt;/td&gt;
+			&lt;/tr&gt;
+	&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;要不要我把这几道题的面试版简答一并整理出来？&lt;/p&gt;
+&lt;h3 id=&#34;学习检查单&#34;&gt;学习检查单
+&lt;/h3&gt;&lt;p&gt;•	能不看资料画出 PXE 启动链路，并指出每一步用什么协议。
+•	能说明 next-server/filename、option 66/67、option 93 的区别和联系。
+•	能写出一个 BIOS 环境的 pxelinux.cfg/default，并解释 prompt/timeout/ONTIMEOUT。
+•	能解释为什么 pxelinux 菜单不是 Anaconda，为什么会有两次 DHCP。
+•	能说明 ks= 与 inst.ks=、method= 与 inst.repo= 的版本差异。
+•	能搭建 DHCP、TFTP、FTP、菜单，并知道在 pxelinux.cfg/default 里改哪个参数。
+•	能根据 dracut-initqueue timeout 判断应查内核/initrd/安装源/硬件驱动。
+•	能区分 BIOS 与 UEFI 的引导文件，以及 UEFI 下 shim/GRUB/Secure Boot 的关系。
+•	能说出 mtools 是什么、为什么不是 PXE 必需组件。
+•	能注意实验与生产的区别：CentOS 7.3、明文密码、关闭防火墙/SELinux 都只是实验环境。&lt;/p&gt;
+&lt;h3 id=&#34;下一步学什么&#34;&gt;下一步学什么
+&lt;/h3&gt;&lt;p&gt;•	RHEL 8/9 + UEFI 双固件：把 BIOS 的 pxelinux 菜单迁移到 UEFI 的 shim/GRUB；加上 option 93、Secure Boot、tftp.socket、inst.ks/inst.repo。可结合配套的《PXE-Kickstart批量部署修订版.docx》。
+•	HTTP Boot / iPXE：比传统 TFTP 更适合大文件/复杂网络；理解 UEFI HTTP Boot 与 PXE 的区别。
+•	Ironic / Metal3 / Foreman / Satellite：把单台 PXE 服务器扩展为裸金属/大批量装机平台；学习电源管理（IPMI/Redfish）、硬件发现、租约、镜像管理。
+•	Kickstart 进阶：%pre/%post、自定义分区、软件源、订阅/注册、密码策略、日志和验收。&lt;/p&gt;
+&lt;h2 id=&#34;两份配置的原文&#34;&gt;两份配置的原文
+&lt;/h2&gt;&lt;h3 id=&#34;kickstarttxt-原文&#34;&gt;kickstart.txt 原文
+&lt;/h3&gt;&lt;p&gt;原文里的两个高风险点
+rootpw 123456 是明文弱密码；firstboot &amp;ndash;enable、firewall &amp;ndash;disable、selinux &amp;ndash;disable 都是实验简化。另外，原文没有有效的 bootloader/autopart，clearpart &amp;ndash;none 也不会自动分区，所以它不是一份可直接全自动安装的完整 ks。&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt; 1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 2
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 3
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 4
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 5
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 6
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 7
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 8
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 9
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;10
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;11
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;12
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;13
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;14
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;15
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;16
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;17
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;18
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;19
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;20
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;21
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;22
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;23
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;24
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;25
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;26
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;27
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;28
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;29
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;30
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;31
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;32
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;33
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;34
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;35
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;36
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;37
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;38
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;39
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;40
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;41
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;42
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;43
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;44
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-markdown&#34; data-lang=&#34;markdown&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;gh&#34;&gt;# CentOS 7 64bit 用于生产环境的最小安装 14:57 2014/8/8
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;gh&#34;&gt;# 17:44 2016/4/15 使用的是virtio的磁盘驱动，如果不是，需要将vda修改为sda
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;gh&#34;&gt;# System authorization information
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;auth --enableshadow --passalgo=sha512
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;gh&#34;&gt;# Use CDROM installation media
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;gh&#34;&gt;#cdrom
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;text
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;gh&#34;&gt;# Run the Setup Agent on first boot
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;firstboot --enable
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;ignoredisk --only-use=sda
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;gh&#34;&gt;# Keyboard layouts
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;keyboard --vckeymap=us --xlayouts=&amp;#39;us&amp;#39;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;gh&#34;&gt;# System language
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;lang en_US.UTF-8
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;gh&#34;&gt;# Network information
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;gh&#34;&gt;# Network information
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;gh&#34;&gt;#network  --bootproto=dhcp --device=eno16777728 --onboot=no --ipv6=auto
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;gh&#34;&gt;#network --onboot yes --device eno16777728 --bootproto dhcp --noipv6 
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;network --onboot yes --bootproto dhcp --noipv6 
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;network  --hostname=localhost.localdomain
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;gh&#34;&gt;# Root password
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;rootpw 123456
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;firewall --disable 
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;selinux --disable 
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;gh&#34;&gt;# System timezone
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;timezone --utc Asia/Shanghai 
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;gh&#34;&gt;# System bootloader configuration
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;gh&#34;&gt;#bootloader --location=mbr --boot-drive=vda
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;gh&#34;&gt;#bootloader --location=mbr --boot-drive=sda
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;gh&#34;&gt;#autopart --type=lvm
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;gh&#34;&gt;# Partition clearing information
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;clearpart --none --initlabel
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;reboot
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;%packages
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;ni&#34;&gt;@core&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;ni&#34;&gt;@base&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;net-tools
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;%end
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;原文的 network 命令行被注释了一部分；
+实际生效的是 network &amp;ndash;onboot yes &amp;ndash;bootproto dhcp &amp;ndash;noipv6 和
+network &amp;ndash;hostname=localhost.localdomain。
+timezone &amp;ndash;utc 是 CentOS 7 的旧写法，可保留。&lt;/p&gt;
+&lt;h3 id=&#34;pxe-defulttxt-原文&#34;&gt;pxe-defult.txt 原文
+&lt;/h3&gt;&lt;p&gt;这个文件里“新版”和“旧版”两段配置，并且文件名 pxe-defult.txt 是拼写错误；
+实际部署时文件必须叫 pxelinux.cfg/default，并且只能保留其中一段。旧版使用 method=/devfs=nomount，新版使用 inst.repo=；&lt;/p&gt;
+&lt;p&gt;新版:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt; 1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 2
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 3
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 4
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 5
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 6
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 7
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 8
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 9
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;10
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;11
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;12
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;13
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;14
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;15
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;16
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;17
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;18
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;19
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;20
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;21
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;22
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;23
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-markdown&#34; data-lang=&#34;markdown&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;default menu.c32
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;prompt 0
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;timeout 300
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;ONTIMEOUT local
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;sb&#34;&gt;`menu title`&lt;/span&gt; ########## PXE Boot Menu ##########
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;label linux
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  menu label ^Install system
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  &lt;span class=&#34;sb&#34;&gt;`menu default`&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  kernel centos7.3/vmlinuz
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  append initrd=centos7.3/&lt;span class=&#34;sb&#34;&gt;`initrd.img`&lt;/span&gt; ip=dhcp inst.repo=ftp://192.168.1.29/pub/centos7.3
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;label vesa
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  menu label Install system with ^basic video driver
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  kernel centos7.3/vmlinuz
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  append initrd=centos7.3/&lt;span class=&#34;sb&#34;&gt;`initrd.img`&lt;/span&gt; ip=dhcp inst.xdriver=vesa nomodeset inst.repo=ftp://192.168.1.29/pub/centos7.3
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;label rescue
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  menu label ^Rescue installed system
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  kernel centos7.3/vmlinuz
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  append initrd=centos7.3/&lt;span class=&#34;sb&#34;&gt;`initrd.img`&lt;/span&gt; rescue
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;label local
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  menu label Boot from ^local drive
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  localboot 0xffff
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;旧版本的配置:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt; 1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 2
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 3
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 4
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 5
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 6
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 7
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 8
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 9
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;10
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;11
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;12
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;13
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;14
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;15
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;16
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;17
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;18
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;19
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;20
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;21
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;22
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;23
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;24
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-markdown&#34; data-lang=&#34;markdown&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;default menu.c32
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;prompt 0
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;timeout 300
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;ONTIMEOUT local
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;sb&#34;&gt;`menu title`&lt;/span&gt; ########## PXE Boot Menu ##########
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;label 1
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;menu label ^1) Install CentOS 7.3 x64 with Local Repo
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;kernel centos7.3/vmlinuz
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;append initrd=centos7.3/&lt;span class=&#34;sb&#34;&gt;`initrd.img`&lt;/span&gt; method=ftp://192.168.1.29/pub/centos7.3 devfs=nomount
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt; 
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;label 2
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;menu label ^2) Install CentOS 7 x64 with http://mirror.centos.org Repo
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;kernel centos7.3/vmlinuz
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;append initrd=centos7.3/&lt;span class=&#34;sb&#34;&gt;`initrd.img`&lt;/span&gt; method=http://mirror.centos.org/centos/7/os/x86_64/ devfs=nomount ip=dhcp
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt; 
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;label 3
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;menu label ^3) Install CentOS 7 x64 with Local Repo using VNC
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;kernel centos7.3/vmlinuz
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;append  initrd=centos7.3/&lt;span class=&#34;sb&#34;&gt;`initrd.img`&lt;/span&gt; method=ftp://192.168.1.29/pub/centos7.3 devfs=nomount inst.vnc inst.vncpassword=password
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;label 4
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;menu label ^4) Boot from local drive
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;旧版最后 label 4 只有 menu label、没有 localboot 行；如果用它启动本地硬盘，可能无法正常返回本地系统。新版 label local + localboot 0xffff 是完整的。&lt;/p&gt;
+&lt;h3 id=&#34;修正版-pxe-defaultcentos-73-实验--修正版-centos-73-kickstart&#34;&gt;修正版 pxe-default（CentOS 7.3 实验）&amp;amp;  修正版 CentOS 7.3 Kickstart
+&lt;/h3&gt;&lt;p&gt;下面这份配置保留了实验菜单结构，做了三处关键修正：使用 inst.repo=；在 linux 条目加入 inst.ks=（如果只想交互安装，可以删掉这一段）；补全 label local 的 localboot。同样的内容另存为 pxe-default-centos7.3-corrected.cfg，改地址后复制为 /var/lib/tftpboot/pxelinux.cfg/default。&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt; 1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 2
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 3
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 4
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 5
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 6
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 7
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 8
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 9
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;10
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;11
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;12
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;13
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;14
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;15
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;16
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;17
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;18
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;19
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;20
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;21
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;22
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;23
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-markdown&#34; data-lang=&#34;markdown&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;default menu.c32
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;prompt 0
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;timeout 300
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;ONTIMEOUT local
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;sb&#34;&gt;`menu title`&lt;/span&gt; ########## PXE Boot Menu ##########
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;label linux
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  menu label ^Install system
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  &lt;span class=&#34;sb&#34;&gt;`menu default`&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  kernel centos7.3/vmlinuz
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  append initrd=centos7.3/&lt;span class=&#34;sb&#34;&gt;`initrd.img`&lt;/span&gt; ip=dhcp inst.repo=ftp://192.168.1.29/pub/centos7.3 inst.ks=http://192.168.1.11/2.txt
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;label vesa
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  menu label Install system with ^basic video driver
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  kernel centos7.3/vmlinuz
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  append initrd=centos7.3/&lt;span class=&#34;sb&#34;&gt;`initrd.img`&lt;/span&gt; ip=dhcp inst.xdriver=vesa nomodeset inst.repo=ftp://192.168.1.29/pub/centos7.3
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;label rescue
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  menu label ^Rescue installed system
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  kernel centos7.3/vmlinuz
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  append initrd=centos7.3/&lt;span class=&#34;sb&#34;&gt;`initrd.img`&lt;/span&gt; rescue
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;label local
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  menu label Boot from ^local drive
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  localboot 0xffff
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;如果暂时不想启用 Kickstart，把 inst.ks=http://192.168.1.11/2.txt 删除，或先修正 ks 文件。菜单里的 inst.repo 地址必须能从客户端访问。&lt;/p&gt;
+&lt;p&gt;这份 ks 在原文基础上补充了 bootloader、autopart、url、firstboot &amp;ndash;disable，清除了明文密码；演示 root 密码为 PxeCourse@2026（哈希已写入）。它只用于课堂实验，生产请替换密码、保持 SELinux/firewalld，并去掉 &amp;ndash;disabled。同样的内容另存为 ks-centos7.3-corrected.cfg，放到 Web 根目录并确认 URL 可达。&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt; 1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 2
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 3
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 4
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 5
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 6
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 7
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 8
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 9
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;10
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;11
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;12
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;13
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;14
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;15
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;16
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;17
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;18
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;19
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;20
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;21
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;22
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;23
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;24
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;25
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;26
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-markdown&#34; data-lang=&#34;markdown&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;CentOS 7.3 x86_64 lab Kickstart (corrected)
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;Demo root password: PxeCourse&lt;span class=&#34;ni&#34;&gt;@2026&lt;/span&gt;; production replace the hash and password.
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;auth --enableshadow --passalgo=sha512
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;text
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;firstboot --disable
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;ignoredisk --only-use=sda
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;clearpart --all --initlabel --drives=sda
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;autopart --type=lvm
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;bootloader --location=mbr --boot-drive=sda
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;url --url=&amp;#34;ftp://192.168.1.29/pub/centos7.3&amp;#34;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;keyboard --vckeymap=us --xlayouts=&amp;#39;us&amp;#39;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;lang en_US.UTF-8
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;network --bootproto=dhcp --activate --noipv6 --hostname=localhost.localdomain
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;rootpw --iscrypted $6$pXeCourse2026AB$XfP7msrqMIHSXaxGQ51jQm3mh2MG9UDyI/8YTg8X73yDSsR24wluUf3y9NtgIl0Degk.yFKM0kOLQw3rFdy0K/
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;firewall --disabled
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;selinux --disabled
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;timezone --utc Asia/Shanghai
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;reboot
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;%packages
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;ni&#34;&gt;@core&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;ni&#34;&gt;@base&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;net-tools
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;%end
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;演示密码
+修正版中的 root 密码是 PxeCourse@2026，哈希为 $6$pXeCourse2026AB$&amp;hellip;；生产环境请重新生成。Kickstart 中的 firewall &amp;ndash;disabled 和 selinux &amp;ndash;disabled 是为了复现课堂环境，不是安全建议。本次整理没有条件在真实 CentOS 7.3 上做端到端安装验证；使用前请先用 ksvalidator 或实验环境验证。&lt;/p&gt;
+&lt;table&gt;
+	&lt;thead&gt;
+			&lt;tr&gt;
+					&lt;th&gt;新/旧写法&lt;/th&gt;
+					&lt;th&gt;修正&lt;/th&gt;
+					&lt;th&gt;原因&lt;/th&gt;
+			&lt;/tr&gt;
+	&lt;/thead&gt;
+	&lt;tbody&gt;
+			&lt;tr&gt;
+					&lt;td&gt;&lt;code&gt;rootpw 123456&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;rootpw --iscrypted $6$...&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;避免明文弱密码&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;缺少 bootloader/autopart&lt;/td&gt;
+					&lt;td&gt;补 &lt;code&gt;bootloader --location=mbr --boot-drive=sda&lt;/code&gt;、&lt;code&gt;autopart --type=lvm&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;Kickstart 完整安装需要引导器和分区方案&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;&lt;code&gt;clearpart --none&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;clearpart --all --initlabel --drives=sda&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;配合 autopart 清理目标磁盘；注意是破坏性操作&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;&lt;code&gt;firstboot --enable&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;firstboot --disable&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;避免首次启动进入 Initial Setup&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;&lt;code&gt;method=&lt;/code&gt;（旧菜单）&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;inst.repo=&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;现代安装源参数；RHEL 8/9 不使用 method&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;&lt;code&gt;ks=&lt;/code&gt;（旧别名）&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;inst.ks=&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;现代更明确的 Kickstart 参数&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;&lt;code&gt;pxe-default.txt&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;pxelinux.cfg/default&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;文件名必须准确&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;&lt;code&gt;devfs=nomount&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;删除&lt;/td&gt;
+					&lt;td&gt;极旧参数，现代不需要&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;&lt;code&gt;firewall/selinux --disable&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;生产改为启用并放行端口&lt;/td&gt;
+					&lt;td&gt;课堂简化不应照搬&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;&lt;code&gt;inst.vncpassword=password&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;强密码或改用其他远程方式&lt;/td&gt;
+					&lt;td&gt;弱密码风险&lt;/td&gt;
+			&lt;/tr&gt;
+	&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;h3 id=&#34;命令速查与故障定位&#34;&gt;命令速查与故障定位
+&lt;/h3&gt;&lt;p&gt;第一张表&lt;/p&gt;
+&lt;table&gt;
+	&lt;thead&gt;
+			&lt;tr&gt;
+					&lt;th&gt;目的&lt;/th&gt;
+					&lt;th&gt;命令&lt;/th&gt;
+					&lt;th&gt;说明&lt;/th&gt;
+			&lt;/tr&gt;
+	&lt;/thead&gt;
+	&lt;tbody&gt;
+			&lt;tr&gt;
+					&lt;td&gt;查看系统&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;cat /etc/centos-release; uname -m&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;确认 CentOS 7.3 / x86_64&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;安装 syslinux&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;yum -y install syslinux&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;得到 pxelinux.0/menu.c32 等&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;查看 syslinux&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;rpm -qi syslinux; rpm -ql syslinux&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;包信息与文件清单&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;查看 tftp-server&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;rpm -qi tftp-server; rpm -ql tftp-server; rpm -qc tftp-server&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;服务、文件、配置&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;复制菜单模块&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;cp -r /usr/share/syslinux/* /var/lib/tftpboot/&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;课堂全量复制；现代可最小化&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;创建菜单目录&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;mkdir /var/lib/tftpboot/pxelinux.cfg&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;目录名必须准确&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;编辑菜单&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;vi /var/lib/tftpboot/pxelinux.cfg/default&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;default 是文件名&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;复制内核/initrd&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;mkdir /var/lib/tftpboot/centos7.3; cp /mnt/cdrom/images/pxeboot/{vmlinuz,&lt;/code&gt;initrd.img&lt;code&gt;} /var/lib/tftpboot/centos7.3/&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;路径与菜单一致&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;启动 TFTP&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;systemctl start tftp; systemctl enable tftp&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;现代用 tftp.socket&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;启动 FTP&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;systemctl start vsftpd; systemctl enable vsftpd&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;安装树服务&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;防火墙&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;firewall-cmd --add-service=tftp --permanent; firewall-cmd --add-service=ftp --permanent; firewall-cmd --add-service=http --permanent; firewall-cmd --reload&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;按需放行&lt;/td&gt;
+			&lt;/tr&gt;
+	&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;table&gt;
+	&lt;thead&gt;
+			&lt;tr&gt;
+					&lt;th&gt;目的&lt;/th&gt;
+					&lt;th&gt;命令&lt;/th&gt;
+					&lt;th&gt;说明&lt;/th&gt;
+			&lt;/tr&gt;
+	&lt;/thead&gt;
+	&lt;tbody&gt;
+			&lt;tr&gt;
+					&lt;td&gt;DHCP 语法检查&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;dhcpd -t -cf /etc/dhcp/dhcpd.conf&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;ISC DHCP&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;Kickstart 检查&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;ksvalidator /var/www/html/2.txt&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;pykickstart 可用时&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;端口检查&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;ss -lunp &#39;sport = :67&#39;; ss -lunp &#39;sport = :69&#39;; ss -ltnp &#39;sport = :80&#39;&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;DHCP/TFTP/HTTP&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;TFTP 实测&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;tftp 192.168.1.29 → get pxelinux.0&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;确认文件可下载&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;FTP 实测&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;curl ftp://192.168.1.29/pub/centos7.3/.treeinfo&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;确认安装树可访问&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;Web 实测&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;curl -I http://192.168.1.11/2.txt&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;确认 Kickstart 可访问&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;看日志&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;journalctl -u dhcpd -u tftp -u vsftpd -u httpd&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;服务端排错&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;客户端日志&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;/tmp/anaconda.log&lt;/code&gt;、&lt;code&gt;/tmp/packaging.log&lt;/code&gt;、&lt;code&gt;/tmp/ks-script*.log&lt;/code&gt;、&lt;code&gt;rdsosreport.txt&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;安装阶段/内核阶段&lt;/td&gt;
+			&lt;/tr&gt;
+	&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;h3 id=&#34;pxe-相关术语表&#34;&gt;PXE 相关术语表
+&lt;/h3&gt;&lt;table&gt;
+	&lt;thead&gt;
+			&lt;tr&gt;
+					&lt;th&gt;术语&lt;/th&gt;
+					&lt;th&gt;解释&lt;/th&gt;
+			&lt;/tr&gt;
+	&lt;/thead&gt;
+	&lt;tbody&gt;
+			&lt;tr&gt;
+					&lt;td&gt;PXE&lt;/td&gt;
+					&lt;td&gt;Pre-boot Execution Environment，Intel 提出的预启动执行环境；通过网络引导计算机&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;PXE Client / Server&lt;/td&gt;
+					&lt;td&gt;待启动的客户端 / 提供 DHCP、TFTP 等引导服务的服务器&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;DHCP&lt;/td&gt;
+					&lt;td&gt;动态主机配置协议；给客户端 IP、掩码、网关、next-server、filename 等&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;DORA&lt;/td&gt;
+					&lt;td&gt;DHCP Discover/Offer/Request/Ack 四步&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;Option 66 / 67&lt;/td&gt;
+					&lt;td&gt;TFTP Server Name / Bootfile Name：传统 PXE 的引导参数&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;Option 93&lt;/td&gt;
+					&lt;td&gt;Client System Architecture Type（RFC 4578）；UEFI/BIOS 区分&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;siaddr / next-server&lt;/td&gt;
+					&lt;td&gt;BOOTP 头部 next-server 字段；TFTP/引导服务器地址&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;Proxy DHCP&lt;/td&gt;
+					&lt;td&gt;一个 DHCP 只发 IP，另一个服务只发 PXE 引导参数（66/67）的模式&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;TFTP&lt;/td&gt;
+					&lt;td&gt;Trivial File Transfer Protocol，UDP 69；简单、无认证，用于下载引导文件&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;pxelinux.0&lt;/td&gt;
+					&lt;td&gt;SYSLINUX 的 PXE 网络引导器（BIOS）&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;pxelinux.cfg/default&lt;/td&gt;
+					&lt;td&gt;PXELINUX 的默认配置文件；放在 TFTP 根的 pxelinux.cfg/ 目录&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;syslinux&lt;/td&gt;
+					&lt;td&gt;引导加载器套件：syslinux/extlinux/pxelinux/isolinux&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;mtools&lt;/td&gt;
+					&lt;td&gt;操作 FAT 文件系统的工具集（mdir/mcopy/mformat），不是 PXE 核心组件&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;menu.c32&lt;/td&gt;
+					&lt;td&gt;SYSLINUX 的文本菜单模块&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;vesamenu.c32&lt;/td&gt;
+					&lt;td&gt;SYSLINUX 的图形化菜单模块（可配背景图）&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;vmlinuz&lt;/td&gt;
+					&lt;td&gt;压缩的 Linux 内核&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;&lt;code&gt;initrd.img&lt;/code&gt; / initramfs&lt;/td&gt;
+					&lt;td&gt;启动用的临时内存根文件系统；CentOS 7 实际使用 initramfs&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;Anaconda&lt;/td&gt;
+					&lt;td&gt;RHEL/CentOS 安装程序；不是 Python 的 Anaconda 发行版&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;Kickstart&lt;/td&gt;
+					&lt;td&gt;无人值守安装的回答文件（ks.cfg）&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;&lt;code&gt;ks=&lt;/code&gt; / &lt;code&gt;inst.ks=&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;Kickstart 文件位置参数；inst.ks 是现代写法&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;&lt;code&gt;method=&lt;/code&gt; / &lt;code&gt;inst.repo=&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;安装源参数；inst.repo 是现代写法，method 是旧写法&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;Live OS&lt;/td&gt;
+					&lt;td&gt;直接从网络/介质启动的临时操作系统，不安装到硬盘&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;Bare Metal&lt;/td&gt;
+					&lt;td&gt;裸金属；直接运行操作系统的物理服务器，没有预装 Hypervisor&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;Ironic&lt;/td&gt;
+					&lt;td&gt;OpenStack 裸金属服务；通过 IPMI/Redfish、PXE 等管理物理服务器&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;Metal3&lt;/td&gt;
+					&lt;td&gt;Kubernetes 生态的裸金属管理方案，常复用 Ironic&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;UEFI / Secure Boot&lt;/td&gt;
+					&lt;td&gt;新型固件接口 / 安全启动；UEFI 网络引导使用 shim+GRUB&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;HTTP Boot&lt;/td&gt;
+					&lt;td&gt;UEFI 规范中通过 HTTP(S) 下载引导文件的机制，与 PXE/TFTP 不同&lt;/td&gt;
+			&lt;/tr&gt;
+	&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;h2 id=&#34;总论&#34;&gt;总论
+&lt;/h2&gt;&lt;p&gt;PXE 是 Intel 的预启动执行环境：网卡固件先通过 DHCP 拿 IP 和 66/67 引导参数，再通过 TFTP 下载 pxelinux.0 或 UEFI 的 shim/GRUB；引导器读取 pxelinux.cfg/default（或 grub.cfg），下载 vmlinuz 和 &lt;code&gt;initrd.img&lt;/code&gt;，把控制权交给内核；内核/Anaconda 再通过 FTP/HTTP 安装源和 Kickstart 完成安装。BIOS/UEFI 的引导器不同，传统 PXE 的选项 67 是相对 TFTP 路径；Ironic 等裸金属平台在此基础上用 IPMI/Redfish 做电源和生命周期管理。&lt;/p&gt;</description>
+        </item>
+        
+    </channel>
+</rss>

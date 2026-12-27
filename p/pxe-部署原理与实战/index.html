@@ -1,0 +1,3479 @@
+<!DOCTYPE html>
+<html lang="en-us" dir="ltr">
+    <head><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'><meta name='description' content="PXE 部署原理与实战">
+<title>PXE 部署原理与实战</title>
+
+<link rel='canonical' href='https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/'>
+
+<link rel="stylesheet" href="/scss/style.min.cafceab80bd9c57d34a3bee9b2e67b69b7a7589ed7125f09789bb7326211e718.css"><meta property='og:title' content="PXE 部署原理与实战">
+<meta property='og:description' content="PXE 部署原理与实战">
+<meta property='og:url' content='https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/'>
+<meta property='og:site_name' content='Jeffrey-刘俊丰'>
+<meta property='og:type' content='article'><meta property='article:section' content='Post' /><meta property='article:tag' content='PXE' /><meta property='article:tag' content='内核' /><meta property='article:tag' content='镜像' /><meta property='article:published_time' content='2026-12-25T00:00:00&#43;00:00'/><meta property='article:modified_time' content='2026-12-25T00:00:00&#43;00:00'/><meta property='og:image' content='https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E5%B0%81%E9%9D%A2.png' />
+<meta name="twitter:title" content="PXE 部署原理与实战">
+<meta name="twitter:description" content="PXE 部署原理与实战"><meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content='https://jeffrey-ljf.github.io/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E5%B0%81%E9%9D%A2.png' />
+    <link rel="shortcut icon" href="/favicon.ico" />
+
+    </head>
+    <body class="
+    article-page
+    ">
+    <script>
+        (function() {
+            const colorSchemeKey = 'StackColorScheme';
+            if(!localStorage.getItem(colorSchemeKey)){
+                localStorage.setItem(colorSchemeKey, "dark");
+            }
+        })();
+    </script><script>
+    (function() {
+        const colorSchemeKey = 'StackColorScheme';
+        const colorSchemeItem = localStorage.getItem(colorSchemeKey);
+        const supportDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches === true;
+
+        if (colorSchemeItem == 'dark' || colorSchemeItem === 'auto' && supportDarkMode) {
+            
+
+            document.documentElement.dataset.scheme = 'dark';
+        } else {
+            document.documentElement.dataset.scheme = 'light';
+        }
+    })();
+</script>
+<div class="container main-container flex on-phone--column extended"><aside class="sidebar left-sidebar sticky ">
+    <button class="hamburger hamburger--spin" type="button" id="toggle-menu" aria-label="切换菜单">
+        <span class="hamburger-box">
+            <span class="hamburger-inner"></span>
+        </span>
+    </button>
+
+    <header>
+        
+            
+            <figure class="site-avatar">
+                <a href="/">
+                
+                    
+                    
+                    
+                        
+                        <img src="/img/avatar_hu_e235ae9272a03ffd.png" width="300"
+                            height="282" class="site-logo" loading="lazy" alt="Avatar">
+                    
+                
+                </a>
+                
+                    <span class="emoji">🐇</span>
+                
+            </figure>
+            
+        
+        
+        <div class="site-meta">
+            <h1 class="site-name"><a href="/">Jeffrey-刘俊丰</a></h1>
+            <h2 class="site-description">Hi，欢迎来到我的世界</h2>
+        </div>
+    </header><ol class="menu-social">
+            
+                <li>
+                    <a 
+                        href='https://space.bilibili.com/250193290'
+                        target="_blank"
+                        title="bilibili"
+                        rel="me"
+                    >
+                        
+                        
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-bilibili"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 10a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4v-6" /><path d="M8 3l2 3" /><path d="M16 3l-2 3" /><path d="M9 13v-2" /><path d="M15 11v2" /></svg>
+                        
+                    </a>
+                </li>
+            
+                <li>
+                    <a 
+                        href='https://github.com/Jeffrey-ljf'
+                        target="_blank"
+                        title="GitHub"
+                        rel="me"
+                    >
+                        
+                        
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-github" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" />
+</svg>
+
+
+
+                        
+                    </a>
+                </li>
+            
+        </ol><ol class="menu" id="main-menu">
+        
+        
+        
+        <li >
+            <a href='/' >
+                
+                
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-home" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <polyline points="5 12 3 12 12 3 21 12 19 12" />
+  <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" />
+  <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" />
+</svg>
+
+
+
+                
+                <span>主页 | Home</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/%E5%85%B3%E4%BA%8E-about/' >
+                
+                
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-user" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="7" r="4" />
+  <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
+</svg>
+
+
+
+                
+                <span>关于 | About</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/archives/' >
+                
+                
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-archive" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <rect x="3" y="4" width="18" height="4" rx="2" />
+  <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-10" />
+  <line x1="10" y1="12" x2="14" y2="12" />
+</svg>
+
+
+
+                
+                <span>归档 | Archives</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/search/' >
+                
+                
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-search" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="10" cy="10" r="7" />
+  <line x1="21" y1="21" x2="15" y2="15" />
+</svg>
+
+
+
+                
+                <span>搜索 | Search</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/%E6%8A%80%E6%9C%AF%E9%93%BE%E6%8E%A5-links/' >
+                
+                
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-link" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <path d="M10 14a3.5 3.5 0 0 0 5 0l4 -4a3.5 3.5 0 0 0 -5 -5l-.5 .5" />
+  <path d="M14 10a3.5 3.5 0 0 0 -5 0l-4 4a3.5 3.5 0 0 0 5 5l.5 -.5" />
+</svg>
+
+
+
+                
+                <span>技术链接 | Links</span>
+            </a>
+        </li>
+        
+        <li class="menu-bottom-section">
+            <ol class="menu">
+                    
+                        <li id="i18n-switch">  
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-language" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M4 5h7" />
+  <path d="M9 3v2c0 4.418 -2.239 8 -5 8" />
+  <path d="M5 9c-.003 2.144 2.952 3.908 6.7 4" />
+  <path d="M12 20l4 -9l4 9" />
+  <path d="M19.1 18h-6.2" />
+</svg>
+
+
+
+                            <select name="language" title="language" onchange="window.location.href = this.selectedOptions[0].value">
+                                
+                                    <option value="https://jeffrey-ljf.github.io/en/" >English</option>
+                                
+                                    <option value="https://jeffrey-ljf.github.io/" selected>中文</option>
+                                
+                            </select>
+                        </li>
+                    
+                
+
+                
+                    <li id="dark-mode-toggle">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-toggle-left" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="8" cy="12" r="2" />
+  <rect x="2" y="6" width="20" height="12" rx="6" />
+</svg>
+
+
+
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-toggle-right" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="16" cy="12" r="2" />
+  <rect x="2" y="6" width="20" height="12" rx="6" />
+</svg>
+
+
+
+                        <span>暗色模式</span>
+                    </li>
+                
+            </ol>
+        </li>
+    </ol>
+</aside>
+
+    <aside class="sidebar right-sidebar sticky">
+        
+            
+                
+    <section class="widget archives">
+        <h2 class="widget-title section-title">目录</h2>
+
+        <div class="widget--toc">
+            <div class="toc-toolbar">
+                <button type="button" class="toc-expand-all">展开全部</button>
+                <button type="button" class="toc-collapse-all">收起全部</button>
+            </div>
+            <nav id="TableOfContents">
+  <ol>
+    <li><a href="#pxe配置基础">PXE配置基础：</a>
+      <ol>
+        <li><a href="#什么是-pxe">什么是 <code>PXE</code>？</a></li>
+      </ol>
+    </li>
+    <li><a href="#pxe的协议成功运行我们来想一下实际上要解决两个问题"><code>PXE</code>的协议成功运行,我们来想一下，实际上要解决两个问题</a>
+      <ol>
+        <li><a href="#第一个问题我这个网卡的-boot-rom它启动了以后它要通过网络传输那在计算机启动之前我的-ip-地址是由谁来进行配置的">第一个问题，我这个网卡的 <code>Boot ROM</code>，它启动了以后，它要通过网络传输，那在计算机启动之前，我的 IP 地址是由<code>谁</code>来进行配置的。</a></li>
+        <li><a href="#第二个问题我们是通过什么协议来下载可用的启动文件">第二个问题，我们是通过<code>什么协议</code>来下载<code>可用的启动文件</code>？</a></li>
+        <li><a href="#第三个问题pxe-是什么">第三个问题，<code>PXE</code> 是什么？</a></li>
+      </ol>
+    </li>
+    <li><a href="#pxe-和-dhcptftp-是什么关系"><code>PXE </code>和 <code>DHCP</code>、<code>TFTP</code> 是什么关系</a>
+      <ol>
+        <li><a href="#原理">原理：</a></li>
+        <li><a href="#nbp作用此时不工作">NBP作用（此时不工作）：</a></li>
+        <li><a href="#tftp的server-上面保存的有什么">TFTP的server 上面保存的有什么？</a></li>
+        <li><a href="#完整的启动链可以拆成下面这些阶段">完整的启动链可以拆成下面这些阶段：</a></li>
+        <li><a href="#关键是接力棒">关键是“接力棒”：</a></li>
+        <li><a href="#kickstart-与-anaconda">Kickstart 与 Anaconda</a></li>
+        <li><a href="#anaconda-是什么"><code>Anaconda</code> 是什么</a></li>
+        <li><a href="#kscfg--instks--instrepo"><code>ks.cfg</code> &amp; inst.ks &amp; inst.repo</a>
+          <ol>
+            <li><a href="#kscfg">ks.cfg</a></li>
+          </ol>
+        </li>
+        <li><a href="#kickstart-自动安装模板">Kickstart 自动安装模板</a></li>
+      </ol>
+    </li>
+    <li><a href="#实验环境">实验环境</a>
+      <ol>
+        <li><a href="#大家想你要安装centos73那要有一堆的安装文件它保存到哪">大家想你要安装CentOS7.3，那要有一堆的安装文件，它保存到哪？</a></li>
+        <li><a href="#操作顺序">操作顺序</a></li>
+      </ol>
+    </li>
+    <li><a href="#pxe的构建和配置">PXE的构建和配置</a>
+      <ol>
+        <li><a href="#dhcp-服务器的配置">DHCP 服务器的配置</a></li>
+        <li><a href="#linux-isc-dhcpnext-server-与-filename">Linux ISC DHCP：next-server 与 filename</a></li>
+        <li><a href="#dnsmasq把-dhcp-与-tftp-放在一起">dnsmasq：把 DHCP 与 TFTP 放在一起</a></li>
+        <li><a href="#创建kickstart文件k-与-anaconda">创建Kickstart文件K 与 Anaconda</a></li>
+        <li><a href="#pxe-只负责把安装程序拉起来">PXE 只负责把安装程序拉起来</a></li>
+        <li><a href="#anaconda-是什么-1">Anaconda 是什么</a></li>
+        <li><a href="#kickstart-文件">Kickstart 文件</a></li>
+      </ol>
+    </li>
+    <li><a href="#安装syslinux软件包">安装syslinux软件包</a>
+      <ol>
+        <li><a href="#syslinux-是一个套件">syslinux 是一个套件</a></li>
+        <li><a href="#syslinux-405-13el7安装和查看">syslinux-4.05-13.el7安装和查看：</a></li>
+        <li><a href="#syslinux启动加载器这个软件包是用来做什么的"><code>syslinux</code>启动加载器，这个软件包是用来做什么的？</a></li>
+        <li><a href="#tftp-前的实验环境"><code>TFTP</code> 前的实验环境：</a></li>
+      </ol>
+    </li>
+    <li><a href="#ftp-服务器配置与安装介质">FTP 服务器配置与安装介质</a>
+      <ol>
+        <li><a href="#web--ftp--的instrepo--instks">Web / FTP  的inst.repo &amp; inst.ks</a></li>
+        <li><a href="#ftp-的细节与排错">FTP 的细节与排错</a></li>
+        <li><a href="#ftp-一句话">FTP 一句话：</a></li>
+      </ol>
+    </li>
+    <li><a href="#tftp-服务器配置">TFTP 服务器配置</a>
+      <ol>
+        <li><a href="#安装-tftp-server-并理解服务">安装 tftp-server 并理解服务</a></li>
+        <li><a href="#准备-tftp-根目录与文件">准备 TFTP 根目录与文件</a></li>
+        <li><a href="#tftp命令步骤">TFTP命令步骤</a></li>
+        <li><a href="#注意tftp几个路径点">注意TFTP几个路径点：</a></li>
+        <li><a href="#启动-tftp-并排查验证">启动 TFTP 并排查验证</a></li>
+        <li><a href="#tftp目录结构">TFTP目录结构</a></li>
+        <li><a href="#default">default</a>
+          <ol>
+            <li><a href="#pxelinux0-查找配置的标准顺序">pxelinux.0 查找配置的标准顺序</a></li>
+          </ol>
+        </li>
+        <li><a href="#tftp-设成自动启动"><code>TFTP</code> 设成自动启动</a></li>
+      </ol>
+    </li>
+    <li><a href="#pxe-启动菜单配置">PXE 启动菜单配置</a>
+      <ol>
+        <li><a href="#配置文件menuc32-与全局指令">配置文件、menu.c32 与全局指令</a></li>
+        <li><a href="#anaconda-的-tui"><code>Anaconda </code>的 <code>TUI</code></a></li>
+        <li><a href="#pxe-boot-menu-蓝色菜单"><code>PXE Boot Menu </code>蓝色菜单</a></li>
+        <li><a href="#menu-title"><code>menu title</code></a></li>
+        <li><a href="#vesarescue-与本地启动">vesa、rescue 与本地启动</a></li>
+        <li><a href="#manual-label"><code>manual label</code></a></li>
+        <li><a href="#labelmenu-labelkernel-与-append"><code>label</code>、<code>menu label</code>、<code>kernel</code> 与 <code>append</code></a>
+          <ol>
+            <li><a href="#菜单条目的核心是-label">菜单条目的核心是 label：</a></li>
+            <li><a href="#initrd-路径">initrd 路径</a></li>
+            <li><a href="#回到实验拓扑">回到实验拓扑</a></li>
+          </ol>
+        </li>
+      </ol>
+    </li>
+    <li><a href="#控制权路径">控制权路径</a></li>
+    <li><a href="#菜单menuc32methoddevfsnomount-与-vnc">菜单menu.c32：method=、devfs=nomount 与 VNC</a>
+      <ol>
+        <li><a href="#method是什么"><code>method</code>是什么</a></li>
+        <li><a href="#菜单menuc32不是-anacondaprompt-0-也不是禁用菜单">菜单<code>menu.c32</code>不是 <code>Anaconda``，prompt 0</code> 也不是禁用菜单</a>
+          <ol>
+            <li><a href="#两个高频误解">两个高频误解</a></li>
+          </ol>
+        </li>
+      </ol>
+    </li>
+    <li><a href="#anaconda-gui-和-anaconda-tui-和-menuc32-区别">Anaconda GUI 和 Anaconda TUI 和 menu.c32 区别</a>
+      <ol>
+        <li><a href="#1-vesamenuc32引导菜单内核还没启动">1. vesamenu.c32（引导菜单，内核还没启动）</a></li>
+        <li><a href="#2-anaconda-gui安装程序图形界面内核加载之后">2. Anaconda GUI（安装程序图形界面，内核加载之后）</a></li>
+        <li><a href="#3-anaconda-tui文本-curses-界面text-参数触发">3. Anaconda TUI（文本 curses 界面，<code>text</code> 参数触发）</a></li>
+        <li><a href="#时序区分">时序区分</a></li>
+        <li><a href="#案例分析">案例分析</a></li>
+      </ol>
+    </li>
+    <li><a href="#接力棒">接力棒</a>
+      <ol>
+        <li><a href="#排查步骤">排查步骤</a></li>
+        <li><a href="#先区分产品vsphere-与-workstation">先区分产品：vSphere 与 <code>Workstation</code></a></li>
+        <li><a href="#如何定位这个-dracut-报错">如何定位这个 dracut 报错</a></li>
+        <li><a href="#常见错误速查">常见错误速查</a></li>
+        <li><a href="#日志与诊断入口">日志与诊断入口</a></li>
+      </ol>
+    </li>
+    <li><a href="#知识闭环">知识闭环</a>
+      <ol>
+        <li><a href="#学习检查单">学习检查单</a></li>
+        <li><a href="#下一步学什么">下一步学什么</a></li>
+      </ol>
+    </li>
+    <li><a href="#两份配置的原文">两份配置的原文</a>
+      <ol>
+        <li><a href="#kickstarttxt-原文">kickstart.txt 原文</a></li>
+        <li><a href="#pxe-defulttxt-原文">pxe-defult.txt 原文</a></li>
+        <li><a href="#修正版-pxe-defaultcentos-73-实验--修正版-centos-73-kickstart">修正版 pxe-default（CentOS 7.3 实验）&amp;  修正版 CentOS 7.3 Kickstart</a></li>
+        <li><a href="#命令速查与故障定位">命令速查与故障定位</a></li>
+        <li><a href="#pxe-相关术语表">PXE 相关术语表</a></li>
+      </ol>
+    </li>
+    <li><a href="#总论">总论</a></li>
+  </ol>
+</nav>
+        </div>
+    </section>
+
+    <style>
+        .toc-toolbar {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            padding: 10px 1em 0;
+        }
+        .toc-toolbar button {
+            padding: 2px 10px;
+            border: 1px solid var(--card-separator-color);
+            border-radius: 999px;
+            background: transparent;
+            color: var(--card-text-color-secondary);
+            font-size: 1.2rem;
+            line-height: 1.7;
+            cursor: pointer;
+            transition: color .15s, border-color .15s;
+        }
+        .toc-toolbar button:hover {
+            color: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+
+        #TableOfContents li.toc-has-children { position: relative; }
+        #TableOfContents li.toc-has-children > a {
+            display: block;
+            padding-right: 34px;
+        }
+        #TableOfContents li.toc-collapsed > ol,
+        #TableOfContents li.toc-collapsed > ul { display: none; }
+        #TableOfContents .toc-toggle {
+            position: absolute;
+            right: 2px;
+            top: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 26px;
+            padding: 0;
+            border: 1px solid var(--card-separator-color);
+            border-radius: 6px;
+            background: transparent;
+            color: var(--card-text-color-secondary);
+            font-size: 1.4rem;
+            line-height: 1;
+            cursor: pointer;
+            transition: color .15s, border-color .15s, background .15s;
+        }
+        #TableOfContents .toc-toggle:hover,
+        #TableOfContents .toc-toggle:focus-visible {
+            color: var(--accent-color);
+            border-color: var(--accent-color);
+            background: rgba(127, 127, 127, .12);
+            outline: none;
+        }
+        #TableOfContents .toc-toggle::before { content: "▸"; }
+        #TableOfContents li:not(.toc-collapsed) > .toc-toggle::before { content: "▾"; }
+    </style>
+
+    <script>
+        (function () {
+            var toc = document.getElementById("TableOfContents");
+            if (!toc || toc.querySelector(".toc-toggle")) {
+                return;
+            }
+
+            
+            toc.scrollTo = function () {};
+
+            
+            toc.querySelectorAll("li").forEach(function (li) {
+                var sub = li.querySelector(":scope > ol, :scope > ul");
+                var link = li.querySelector(":scope > a");
+                if (!sub || !link) {
+                    return;
+                }
+                li.classList.add("toc-has-children", "toc-collapsed");
+
+                var button = document.createElement("button");
+                button.type = "button";
+                button.className = "toc-toggle";
+                button.title = "展开/收起子目录";
+                button.setAttribute("aria-label", "展开或收起子目录");
+                button.setAttribute("aria-expanded", "false");
+                link.insertAdjacentElement("afterend", button);
+            });
+
+            
+            toc.addEventListener("click", function (event) {
+                var button = event.target.closest(".toc-toggle");
+                if (!button) {
+                    return;
+                }
+                event.preventDefault();
+                event.stopPropagation();
+                var li = button.closest("li");
+                var collapsed = li.classList.toggle("toc-collapsed");
+                button.setAttribute("aria-expanded", String(!collapsed));
+            });
+
+            
+            var container = toc.parentElement;
+            var toolbar = container ? container.querySelector(".toc-toolbar") : null;
+            function setAll(collapsed) {
+                toc.querySelectorAll("li.toc-has-children").forEach(function (li) {
+                    li.classList.toggle("toc-collapsed", collapsed);
+                    var button = li.querySelector(":scope > .toc-toggle");
+                    if (button) {
+                        button.setAttribute("aria-expanded", String(!collapsed));
+                    }
+                });
+            }
+            if (toolbar) {
+                var expandAll = toolbar.querySelector(".toc-expand-all");
+                var collapseAll = toolbar.querySelector(".toc-collapse-all");
+                if (expandAll) {
+                    expandAll.addEventListener("click", function () { setAll(false); });
+                }
+                if (collapseAll) {
+                    collapseAll.addEventListener("click", function () { setAll(true); });
+                }
+                if (!toc.querySelector(".toc-toggle")) {
+                    toolbar.style.display = "none";
+                }
+            }
+
+        })();
+    </script>
+
+
+            
+        
+    </aside>
+
+
+            <main class="main full-width">
+    <article class="has-image main-article">
+    <header class="article-header">
+        <div class="article-image">
+            <a href="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/">
+                <img src="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E5%B0%81%E9%9D%A2_hu_b97403bfefea6f04.png"
+                        srcset="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E5%B0%81%E9%9D%A2_hu_b97403bfefea6f04.png 800w, /p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E5%B0%81%E9%9D%A2_hu_890c1c20d120c2dd.png 1600w"
+                        width="800" 
+                        height="503" 
+                        loading="lazy"
+                        alt="Featured image of post PXE 部署原理与实战" />
+                
+            </a>
+        </div>
+    
+
+    <div class="article-details">
+    
+    <header class="article-category">
+        
+            <a href="/categories/pxe/" >
+                PXE
+            </a>
+        
+            <a href="/categories/grub/" >
+                Grub
+            </a>
+        
+    </header>
+    
+
+    <div class="article-title-wrapper">
+        <h2 class="article-title">
+            <a href="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/">PXE 部署原理与实战</a>
+        </h2>
+    
+        
+        <h3 class="article-subtitle">
+            PXE 部署原理与实战
+        </h3>
+        
+    </div>
+
+    
+    
+    
+    
+
+    <footer class="article-time">
+
+    
+    <span class="post-author">作者：刘俊丰</span>
+   
+
+        
+            <div>
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-calendar-time" width="56" height="56" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <path d="M11.795 21h-6.795a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v4" />
+  <circle cx="18" cy="18" r="4" />
+  <path d="M15 3v4" />
+  <path d="M7 3v4" />
+  <path d="M3 11h16" />
+  <path d="M18 16.496v1.504l1 1" />
+</svg>
+                <time class="article-time--published">2026-12-25</time>
+            </div>
+        
+
+        
+            <div>
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clock" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <polyline points="12 7 12 12 15 15" />
+</svg>
+
+
+
+                <time class="article-time--reading">
+                    阅读时长: 22 分钟
+                </time>
+            </div>
+        
+
+          
+
+            
+        <div id="viewCount">
+            <svg  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="2"  stroke-linecap="round"  stroke-linejoin="round"  class="icon icon-tabler icons-tabler-outline icon-tabler-eye"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></svg>
+            <time class="article-time--reading">
+                
+                <span id="vercount_value_page_pv">loading... </span>次
+            </time>
+        </div>
+
+
+
+    </footer>
+    
+
+
+
+
+
+
+
+
+
+
+
+</header>
+
+    <section class="article-content">
+    
+    
+    <h2 id="pxe配置基础">PXE配置基础：
+</h2><p>这当中我们分为两部分，第一个给大家介绍一下 <code>PXE</code>的基本的原理，然后我们通过实验来部署一个 <code>CentOS7.3</code>。首先我们来学习 PXE的概述和原理</p>
+<h3 id="什么是-pxe">什么是 <code>PXE</code>？
+</h3><p>它是<code>预启动执行环境</code>的缩写，是由<code>英特尔</code>设计的一个协议，它可以使计算机通过网络来启动，协议分为<code>客户端</code> UUT 和<code>服务器</code> Server两个部分
+<code>PXE</code> <code>客户端</code>通常是固化在网卡的 <code>Boot ROM</code> 中，当计算机引导的时候, BIOS把 <code>PXE</code>客户端载入到内存里边执行，并显示出执行的结果
+通常情况下会有一个命令菜单，用户在菜单中进行一些选择了以后，<code>PXE</code>客户端把放置在远端的一个很小的一个程序，通常我们可以认为是一个很 <code>mini 的操作系统</code>，通过网络下载到本地，然后执行。</p>
+<p><img src="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E7%BD%91%E5%8D%A1RAM.png"
+	width="832"
+	height="440"
+	srcset="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E7%BD%91%E5%8D%A1RAM_hu_7931c294956221b7.png 480w, /p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E7%BD%91%E5%8D%A1RAM_hu_bbd0cb8de69e4dc4.png 1024w"
+	loading="lazy"
+	
+		alt="Boot ROM"
+	
+	
+		class="gallery-image" 
+		data-flex-grow="189"
+		data-flex-basis="453px"
+	
+></p>
+<p><code>PXE</code> 早期应用最多的是<code>无盘工作站</code>： Live os，咱们国家的无盘工作站是在 90 年代初期出现的。当时应用最多的是证券公司营业部，那个时候还需要给很多客户提供了一台终端，让用户自己来看这种行情。不过那个时候无盘站主要是采取的早期的比较死板的 <code>PXE</code>启动技术，后来随着网吧、学校、机房、酒店等等这种应用场景的这种扩大，后来大家慢慢慢慢就使用了灵活高效的 <code>PXE</code> 技术，替代了早期的 <code>rpr 技术</code>，再加上一些虚拟盘的技术，使得这种硬件的架构和概念将无盘的应用的这种场景得到了有很大的这种使用无盘解决方案的优势是很明显的，比如说<code>省电、省时、省力</code>，<code>成本也降低</code>，方便集中化的管理和安全控制。</p>
+<p><img src="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E9%80%9A%E8%BF%87PXE%E9%83%A8%E7%BD%B2CentOS.png"
+	width="832"
+	height="460"
+	srcset="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E9%80%9A%E8%BF%87PXE%E9%83%A8%E7%BD%B2CentOS_hu_726016b60ece992f.png 480w, /p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E9%80%9A%E8%BF%87PXE%E9%83%A8%E7%BD%B2CentOS_hu_526a5a36e7907f35.png 1024w"
+	loading="lazy"
+	
+		alt="通过PXE部署CentOS"
+	
+	
+		class="gallery-image" 
+		data-flex-grow="180"
+		data-flex-basis="434px"
+	
+></p>
+<p>其实 <code>PXE</code> 还有另外一个重要的应用场景，就是<code>操作系统自动化的部署</code>。看下面这几个图，在一个云计算中心中，采用的是某一个厂商的<code>刀片式服务器</code>，那在这<code>一把刀上</code>通常会有<code>多个节点</code>，比如说下面画的这个图上面是有 4个节点，那一把刀可以理解为这个上面有 <code>4台 X86 </code>的服务器，那一个机柜我们不管呃这个里边安装了多少个机框，反正最后一个机柜里边可以安装，像这个图一样安装有<code>48</code>把刀片服务器，那 48×4，那这样的话就会有 192 个节点。</p>
+<p>如果这个计算中心有 100 个机柜，那么就有 <code>192×100</code>，那这样的话就会有<code>19,200</code>个计算节点。</p>
+<p>那问题又来了，如何在这近 2万台裸机上进行高效的部署？<code>PXE</code> 就是一个底层支撑技术。当然我们还需要一些其他技术，比如说 ipmi 等等。在 openstack 中有一个组件或者叫服务叫 Ironic，它就是做裸金属部署的，不管您是什么样的场景，live os 还是操作系统部署，要想用好都需要了解 <code>PXE</code>的工作原理。</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span><span class="lnt">5
+</span><span class="lnt">6
+</span><span class="lnt">7
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl">•	Ironic：OpenStack 裸金属服务，用来纳管物理服务器、PXE/Redfish/IPMI 开机、刷系统、硬件生命周期管理；可以和 Nova 集成，也可以独立部署（Bifrost）OpenStack ...。
+</span></span><span class="line"><span class="cl">•	核心子组件： 
+</span></span><span class="line"><span class="cl">•	ironic-api：REST API
+</span></span><span class="line"><span class="cl">•	ironic-conductor：核心调度、硬件操作
+</span></span><span class="line"><span class="cl">•	ironic-python-agent：在 ramdisk 里跑，做硬件采集、写盘
+</span></span><span class="line"><span class="cl">•	ironic-inspector：硬件发现、自动采集信息（部分版本）
+</span></span><span class="line"><span class="cl">•	配套：Neutron（DHCP / 引导网络）、Glance（镜像）、Keystone（鉴权）OpenStack ...。
+</span></span></code></pre></td></tr></table>
+</div>
+</div><h2 id="pxe的协议成功运行我们来想一下实际上要解决两个问题"><code>PXE</code>的协议成功运行,我们来想一下，实际上要解决两个问题
+</h2><h3 id="第一个问题我这个网卡的-boot-rom它启动了以后它要通过网络传输那在计算机启动之前我的-ip-地址是由谁来进行配置的">第一个问题，我这个网卡的 <code>Boot ROM</code>，它启动了以后，它要通过网络传输，那在计算机启动之前，我的 IP 地址是由<code>谁</code>来进行配置的。
+</h3><div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
+</span><span class="lnt"> 2
+</span><span class="lnt"> 3
+</span><span class="lnt"> 4
+</span><span class="lnt"> 5
+</span><span class="lnt"> 6
+</span><span class="lnt"> 7
+</span><span class="lnt"> 8
+</span><span class="lnt"> 9
+</span><span class="lnt">10
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl">我们画一条线，对于第一个问题可以通过 `<span class="sb">`DHCP server`` 来解决。
+</span></span></span><span class="line"><span class="cl"><span class="sb">最左边这个网卡上有一个 `</span>Boot ROM<span class="sb">`芯片，`</span>PXE<span class="sb">`客户端的程序就是被烧在其中的，它加进了以后，说唉我没有 IP 地址，那么它就会通过标准的DHCP 的4 个广播包来获得 IP 地址和相关的配置。
+</span></span></span><span class="line"><span class="cl"><span class="sb">
+</span></span></span><span class="line"><span class="cl"><span class="sb">注意啊除了这之外，我们还需要来配置`</span>DHCP server<span class="sb">` ，让他给客户分配 IP 地址、子网源码等标准的信息之外，还需要给这个 PXE 客户端,有一个 `</span>next server<span class="sb">` 的`</span>IP 地址<span class="sb">`和`</span>启动的文件<span class="sb">`的文件名，这两个配置都是 RFC 协议中，DHCP标准里边有两个编号的选项option来指定，就是 66 和67，不管是 `</span>Windows<span class="sb">` 还是 Linux 的`</span>DHCP server<span class="sb">`，通常都支持`</span>RFC2132<span class="sb">` 的这个标准。
+</span></span></span><span class="line"><span class="cl"><span class="sb">
+</span></span></span><span class="line"><span class="cl"><span class="sb">
+</span></span></span><span class="line"><span class="cl"><span class="sb">那我们给大家看的一个这个图,就是在我的环境中，有一个 `</span>windows`2003，它上面开启了 DHCP服务，我有多个作用域，那我就在全局这上面我增加了 66，指定了我的 next server，就是我的 tftp 的服务器的 IP 地址。67 指定了我要下载的这个引导文件的文件名。
+</span></span><span class="line"><span class="cl"> 
+</span></span><span class="line"><span class="cl">Option 66 启动服务器主机名 - -&gt; 值：192.168.1.29 （TFTP）
+</span></span><span class="line"><span class="cl">Option 67 启动文件名 - -&gt; 值：pexlinux.0 (引导文件name)
+</span></span></code></pre></td></tr></table>
+</div>
+</div><div class="table-wrapper"><table>
+	<thead>
+			<tr>
+					<th>字段/选项</th>
+					<th>含义</th>
+					<th>说明</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>siaddr / next-server</code></td>
+					<td>BOOTP 头部的 next-server 字段；告诉客户端 <code>TFTP/引导服务器地址</code></td>
+					<td><code>Windows</code> 里通过 <code>next-server/066</code> 指定TFTP服务器ip 192.168.1.29；不同固件偏好不同</td>
+			</tr>
+			<tr>
+					<td><code>file / filename </code></td>
+					<td>BOOTP 头部的启动文件名；PXE 场景通常是相对 <code>TFTP 根的文件名</code></td>
+					<td><code>pxelinux.0</code>、grubx64.efi、ipxe.efi 等</td>
+			</tr>
+			<tr>
+					<td><code>Option 66</code></td>
+					<td>TFTP Server Name（RFC 2132），字符串</td>
+					<td><code>Windows</code> 的“066 <code>启动TFTP服务器</code>主机名”；填 IP 或可解析主机名</td>
+			</tr>
+			<tr>
+					<td><code>Option 67</code></td>
+					<td>Bootfile Name（RFC 2132），字符串</td>
+					<td><code>Windows</code> 的“067 <code>启动文件名</code>”；传统 PXE 是相对路径，不写完整 HTTP URL</td>
+			</tr>
+			<tr>
+					<td><code>Option 93</code></td>
+					<td>Client System Architecture Type（RFC 4578）</td>
+					<td>UEFI x86_64 常见 00:07/00:09；BIOS 常见 00:00</td>
+			</tr>
+			<tr>
+					<td><code> Option 150</code></td>
+					<td>TFTP Server Address（常见于 Cisco 设备）</td>
+					<td>不是 PXE 的标准必需项；看到时知道它是 TFTP 地址即可</td>
+			</tr>
+			<tr>
+					<td><code>Option 60</code></td>
+					<td>Vendor Class Identifier</td>
+					<td>PXE 客户端通常为 PXEClient；UEFI HTTP Boot 为 HTTPClient</td>
+			</tr>
+	</tbody>
+</table></div>
+<h3 id="第二个问题我们是通过什么协议来下载可用的启动文件">第二个问题，我们是通过<code>什么协议</code>来下载<code>可用的启动文件</code>？
+</h3><p>第一个问题解决了，那我们看一下第二个问题，PXE 客户端所在的<code> RAM(NIC)</code> 中啊，它里边已经有一个 TFTP小型文件传输协议的客户端，PXE 客户端使用这个 TFTP的客户端，通过 TFTP协议连接到 <code>TFTP server</code> 上，比如说我这个场景里边就是像 <code>192.168.1.29</code>,向<code>TFTP</code>发出一个请求，就是我现在要从你<code>TFTP</code>这个服务器下载一个叫  <code>pexlinux.0</code> 的<code>启动文件</code></p>
+<h3 id="第三个问题pxe-是什么">第三个问题，<code>PXE</code> 是什么？
+</h3><div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl"><span class="sb">`Intel`</span> 的预启动执行环境：没有本地系统时，客户端通过<span class="sb">`固件`</span>、<span class="sb">`DHCP`</span>、<span class="sb">`TFTP`</span> 从网络下载引导器和安装程序。
+</span></span></code></pre></td></tr></table>
+</div>
+</div><h2 id="pxe-和-dhcptftp-是什么关系"><code>PXE </code>和 <code>DHCP</code>、<code>TFTP</code> 是什么关系
+</h2><p>下面我们来看一下,那后续的过程，以我后续的实验为例，我现在准备在一台<code>裸机</code>上安装<code>CentOS7.3</code>，那它就是 PXE的客户端 UUT，我网络中已经有配好的一个 <code>Windows</code> 的DHCP 服务器，然后中间我准备配一个<code>TFTP的server</code> 。</p>
+<p><img src="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/PXE%E6%9E%B6%E6%9E%84.png"
+	width="832"
+	height="802"
+	srcset="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/PXE%E6%9E%B6%E6%9E%84_hu_f906a739cd60bcb7.png 480w, /p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/PXE%E6%9E%B6%E6%9E%84_hu_88ba7ba133a8c15e.png 1024w"
+	loading="lazy"
+	
+		alt="PXE架构"
+	
+	
+		class="gallery-image" 
+		data-flex-grow="103"
+		data-flex-basis="248px"
+	
+>
+<img src="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/PXE%E7%9A%84%E5%B7%A5%E4%BD%9C%E5%8E%9F%E7%90%86.png"
+	width="832"
+	height="426"
+	srcset="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/PXE%E7%9A%84%E5%B7%A5%E4%BD%9C%E5%8E%9F%E7%90%86_hu_37903c97e72de42a.png 480w, /p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/PXE%E7%9A%84%E5%B7%A5%E4%BD%9C%E5%8E%9F%E7%90%86_hu_cb78bf75f8b7f5ad.png 1024w"
+	loading="lazy"
+	
+		alt="PXE的工作原理"
+	
+	
+		class="gallery-image" 
+		data-flex-grow="195"
+		data-flex-basis="468px"
+	
+></p>
+<h3 id="原理">原理：
+</h3><p>PXE客户端的 网卡<code>ROM / UEFI</code>网络栈：发<code> DHCP</code> 请求，向DHCP服务器，拿<code>动态分配IP</code>、拿到<code> TFTP 地址 + 存放在TFTP的引导文件名</code>；它很小，没有文件解析、菜单、加载内核能力，只负责找到并下载 NBP(<strong>PXE bootstrap 程序</strong>)。</p>
+<h3 id="nbp作用此时不工作">NBP作用（此时不工作）：
+</h3><ul>
+<li>读取<code>引导配置</code>（菜单、内核路径、ks/ignition 等）</li>
+<li>继续从 <code>TFTP/HTTP </code>下载 <code>kernel、initrd、安装镜像</code></li>
+<li>提供交互菜单、选择安装 / 救援 / 本地启动</li>
+<li>把 CPU 控制权交给内核或预安装环境（WinPE、LiveOS）</li>
+</ul>
+<h3 id="tftp的server-上面保存的有什么">TFTP的server 上面保存的有什么？
+</h3><p><code>TFTP</code>保存了我这次安装所使用的 <code>bootstrap</code> 的这个文件，然后我的<code>pxelinux 的 menu.c32</code>菜单的配置文件，以及 <code>centOS7.3</code> 的内核<code>vmlinuz</code>的文件，以及安装过程中初始的 <code>RAM disk</code>，就是我们的<code>根文件系统 </code>initrd.img<code> / initramfs</code>，他们都放置到这个 <code>tftp </code>这个服务器的根目录<code>/var/lib/tftpboot/</code>下，我们通过根据 <code>DHCP Server</code>告诉我的 <code>IP 地址</code>和<code>bootstrap文件名</code>了以后，我这个tftp客户端，就会把这个<code>bootstrap网络引导程序</code>文件下载到我这个内存里面，然后这一台<code>计算机的控制权</code>就交给了我的这个<code>bootstrap</code>文件，然后由它来进行控制，然后<code>bootstrap</code>再去读我这个 <code>tftp</code>的配置文件<code>grub</code>，通常这个配置文件是 <code>pxelinux.config</code>/&lt;IP_ADDR&gt; 读取pxelinux.config 目录下的一个文件，pxelinux.config/这个下边的一个文件，这个配置文件是一个很简单的一个文本文件：</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl">在里边指出了你要下载<span class="sb">`Linux 内核`</span>是存在哪里？
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">Linux <span class="sb">`根文件系统`</span>是在哪里啊？
+</span></span></code></pre></td></tr></table>
+</div>
+</div><h3 id="完整的启动链可以拆成下面这些阶段">完整的启动链可以拆成下面这些阶段：
+</h3><p>•	<code>PXE 固件阶段</code>：网卡 PXE 客户端从 <code>DHCP</code> 获取 <code>local IP</code>、<code>TFTP next-server</code>、<code>TFTP的引导文件名 filename</code>；通过 <code>TFTP 下载 pxelinux.0</code>。
+•	<code>pxelinux 阶段</code>：PXE 第二阶段引导程序<code>pxelinux.0</code>,由网卡 PXE ROM（第一阶段）从 TFTP 下载并执行,根据 <code>MAC/IP</code> 等寻找 pxelinux.cfg/&hellip;，找不到就用 pxelinux.cfg/default；读取 <code>pxelinux.cfg</code> 下面的菜单配置，再去加载 <code>kernel /initrd</code>、或者调用 <code>c32 菜单模块</code>,显示菜单或直接启动默认项,工作目录是 TFTP 上 <code>pxelinux.0</code> 所在目录，配置固定在子目录 <code>pxelinux.cfg/</code>。
+•	<code>加载内核阶段</code>：根据菜单的 kernel 和 append initrd=&hellip;，通过 TFTP 下载 vmlinuz 和 <code>initrd.img</code>，把控制权交给内核<code>vmlinuz</code>。
+•	<code>内核vmlinuz/initramfs 阶段</code>：内核<code>vmlinuz</code>启动，<code>initramfs或</code>initrd.img<code> </code> 提供临时根文件系统；此时它要再次从<code>DHCP</code>获取 IP，去 <code>FTP/HTTP</code> 找<code>安装源</code>和 <code>Kickstart</code>。
+•	<code>Anaconda 阶段</code>：安装程序读取 inst.repo、inst.ks，按 Kickstart 完成分区、装包、引导器安装和 %post。
+•	<code>重启阶段</code>：安装完成，重启进入新系统。</p>
+<h3 id="关键是接力棒">关键是“接力棒”：
+</h3><p>控制权先从固件交给 <code>pxelinux引导程序</code>，<code>pxelinux.0</code> 加载 vmlinuz + initrd，同时把这一串vmlinuz initrd=<code>initrd.img</code> <code>inst.ks</code>=http://x/ks.cfg(kickstart地址) ,inst.repo=http://x/os（OS地址）
+append 参数传给内核,再交给 Linux <code>内核vmlinuz</code>,拿到内核 <code>cmdline</code>；Anaconda（安装程序）读取 <code>inst.ks</code>：去这个 URL 下载 <code>ks.cfg(Kickstart)</code>。</p>
+<p><code>一旦内核启动，pxelinux 已经退出</code>；所以内核参数里必须自己带上 <code>inst.repo</code>、<code>inst.ks</code> 等，不能指望 pxelinux 的网络配置自动传给安装程序。</p>
+<h3 id="kickstart-与-anaconda">Kickstart 与 Anaconda
+</h3><p><code>PXE</code> 只负责把<code>安装程序</code>拉起来；<code>装什么系统</code>、<code>怎么分区</code>、<code>建什么用户</code>、装<code>哪些包</code>，则由 <code>Kickstart 文件描述</code>决定，把 Kickstart 作为“可选”步骤，因为不做 ks 也可以进入 Anaconda TUI 手工安装。</p>
+<h3 id="anaconda-是什么"><code>Anaconda</code> 是什么
+</h3><p><code>Anaconda </code>是 RHEL/CentOS 的安装程序（。它运行在安装环境的 <code>initramfs</code>根文件系统里，可以在文本界面（TUI）或图形界面中<code>接受参数</code>，也可以在无人值守时<code>读取 Kickstart 文件</code>。
+•	<code>Kickstart</code> 是一种无人值守安装的回答文件：把安装过程中会问的<code>时区、语言、网络、root 密码、分区、软件包</code>等提前写进一个文件。
+•	安装程序在需要参数时会先找 <code>Kickstart</code> 文件；如果找到对应设置就直接采用，找不到才需要人工干预。
+•	的 <code>Kickstart</code> 通过 Web 服务器提供：http://192.168.1.11/2.txt。
+•	ks= vs inst.ks=：ks= 是较老的别名，inst.ks= 是更明确的现代写法；菜单/文档里可能写 ks=，现代文档建议用 inst.ks=,<code>inst.ks指向kickstart文件地址</code>。
+•	<code>Anaconda</code> 安装完成后会在目标系统生成 /root/anaconda-ks.cfg，可以作为下一次安装的模板。
+Anacond为<code>第二菜单</code>，shu它在内核/initramfs 启动<code>之后运行</code>，不是前面的 pxelinux<code> menu.c32</code> 菜单。</p>
+<h3 id="kscfg--instks--instrepo"><code>ks.cfg</code> &amp; inst.ks &amp; inst.repo
+</h3><p><code>ks.cfg </code>是安装配置内容，<code>inst.ks</code> 是内核引导参数，用来告诉<code>Anaconda</code>去哪里下载这份 ks；<code>inst.repo</code> 指定主安装源。pxelinux 只负责把这组参数传给内核，然后退出；真正解析 <code>kickstart </code>规则，是 Anaconda 拿到 ks 文件之后才做的。</p>
+<h4 id="kscfg">ks.cfg
+</h4><div class="table-wrapper"><table>
+	<thead>
+			<tr>
+					<th>位置</th>
+					<th>作用</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>inst.ks=xxx</code>（内核引导参数）</td>
+					<td>定位 kickstart 文件的地址；没有它，Anaconda 不知道去哪拿自动化脚本</td>
+			</tr>
+			<tr>
+					<td>ks.cfg 内部</td>
+					<td>定义自动化安装的全部策略；里面也可以再定义额外软件源</td>
+			</tr>
+			<tr>
+					<td><code>inst.repo=xxx</code>（内核引导参数）</td>
+					<td>主安装树位置，Anaconda 基础安装来源；也可以由 ks 内 repo 补充 / 覆盖</td>
+			</tr>
+	</tbody>
+</table></div>
+<h3 id="kickstart-自动安装模板">Kickstart 自动安装模板
+</h3><p>启用无人值守，需要在菜单的 <code>append </code>行加 <code>inst.ks=http://192.168.1.11/2.txt</code></p>
+<p>浏览器中查看 <code>http://192.168.1.11/2.txt </code>，实际为 <code>kickstart.txt</code>：</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
+</span><span class="lnt"> 2
+</span><span class="lnt"> 3
+</span><span class="lnt"> 4
+</span><span class="lnt"> 5
+</span><span class="lnt"> 6
+</span><span class="lnt"> 7
+</span><span class="lnt"> 8
+</span><span class="lnt"> 9
+</span><span class="lnt">10
+</span><span class="lnt">11
+</span><span class="lnt">12
+</span><span class="lnt">13
+</span><span class="lnt">14
+</span><span class="lnt">15
+</span><span class="lnt">16
+</span><span class="lnt">17
+</span><span class="lnt">18
+</span><span class="lnt">19
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">auth --enableshadow --passalgo=sha512
+</span></span><span class="line"><span class="cl">text # text 表示文本安装
+</span></span><span class="line"><span class="cl">firstboot --enable # firstboot --enable 会在首次启动进入 Initial Setup；无人值守建议 firstboot --disable
+</span></span><span class="line"><span class="cl">ignoredisk --only-use=sda # Kickstart 存储控制命令，安装程序只允许使用 sda，系统识别到的其他全部磁盘（sdb、sdc、nvme 等）都会被 Anaconda 忽略，不会参与分区、自动分区、清除操作，对比另一种写法：<span class="sb">`ignoredisk --drives=sdb,sdc`</span> 是明确指定哪些盘忽略；<span class="sb">`--only-use`</span> 是反过来白名单
+</span></span><span class="line"><span class="cl">keyboard --vckeymap=us --xlayouts=&#39;us&#39; <span class="ni">#键盘默认</span> us
+</span></span><span class="line"><span class="cl">lang en_US.UTF-8 <span class="ni">#编码格式</span> en_US and UTF-8  
+</span></span><span class="line"><span class="cl">network  --hostname=localhost.localdomain
+</span></span><span class="line"><span class="cl">rootpw 123456 <span class="ni">#rootpw</span> 123456 是明文弱密码
+</span></span><span class="line"><span class="cl">firewall --disable # firewall --disable、selinux --disable 是实验环境简化；生产不要关闭
+</span></span><span class="line"><span class="cl">selinux --disable
+</span></span><span class="line"><span class="cl">timezone --utc Asia/Shanghai # timezone --utc Asia/Shanghai 是 CentOS 7 的旧写法
+</span></span><span class="line"><span class="cl">clearpart --none --initlabel <span class="ni">#clearpart</span> --none 表示不清除分区；如果后续要配合 autopart，应改为 clearpart --all --initlabel  --drives=sda（此处sda，生产按实际磁盘）
+</span></span><span class="line"><span class="cl">reboot # reboot 表示安装后自动重启
+</span></span><span class="line"><span class="cl">%packages
+</span></span><span class="line"><span class="cl"><span class="ni">@core</span>
+</span></span><span class="line"><span class="cl"><span class="ni">@base</span>
+</span></span><span class="line"><span class="cl">net-tools
+</span></span><span class="line"><span class="cl">%end
+</span></span></code></pre></td></tr></table>
+</div>
+</div><h2 id="实验环境">实验环境
+</h2><p>根据刚才介绍的 <code>PXE </code>的原理，我们知道要想实现 <code>PXE</code> 这种环境，必须要有<code>DHCP Server</code>,必须要有 <code>tftp </code>服务器，在实际的环境中，您既可以使用现有的 it 基础结构，也可以部署全新的。</p>
+<p>DHCP 服务器可以和 tftp 服务在<code>同一台机器</code>上，也可以<code>单独</code>来进行配置。在我的实验环境中已经有 <code>DHCP 服务器</code>了(192.168.1.11)，我就利用现有的配置，增加一个 <code>66 </code>和<code>67</code> 这<code>两个选项</code>option。然后我在下面安装一台全新的 Linux 服务器，在上面安装<code> tftp server</code> 组件。</p>
+<p>另外大家也注意到了，在我这个图中，除了有这两台服务器这个角色以外，还有<code> FTP</code> 服务器和 <code>web </code>服务器，那他们是做什么？</p>
+<h3 id="大家想你要安装centos73那要有一堆的安装文件它保存到哪">大家想你要安装CentOS7.3，那要有一堆的安装文件，它保存到哪？
+</h3><p>那在我这里边说,我干脆保存在 <code>FTP</code> 服务器上(大文件)，当然了你也可以根据你实际的场景可以保存到 Web服务器上或者  <code>NFS/NAS</code>服务器上都可以。</p>
+<p>另外为了简化 Linux 安装过程，我可以把<code>回答文件</code>放置到上面这台<code>DHCP Server</code>服务器上。</p>
+<p>那这样安装程序，就通过 <code>HTTP</code> 协议，把这个<code>Kickstart</code>文件，给它下载下来</p>
+<h3 id="操作顺序">操作顺序
+</h3><div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl">DHCP → Kickstart（可选,喜欢古法）→ syslinux → FTP → TFTP → 服务自启动。记住每个服务的角色和端口，后面遇到问题就能按层排查。
+</span></span></code></pre></td></tr></table>
+</div>
+</div><h2 id="pxe的构建和配置">PXE的构建和配置
+</h2><p><img src="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E6%9C%8D%E5%8A%A1%E5%99%A8%E8%87%AA%E5%90%AF%E5%8A%A8.png"
+	width="720"
+	height="422"
+	srcset="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E6%9C%8D%E5%8A%A1%E5%99%A8%E8%87%AA%E5%90%AF%E5%8A%A8_hu_62a206131e09f2ef.png 480w, /p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E6%9C%8D%E5%8A%A1%E5%99%A8%E8%87%AA%E5%90%AF%E5%8A%A8_hu_b36cbf51cf81c542.png 1024w"
+	loading="lazy"
+	
+		alt="服务器自启动"
+	
+	
+		class="gallery-image" 
+		data-flex-grow="170"
+		data-flex-basis="409px"
+	
+></p>
+<p>在我们实验中，需要这几个步骤，大家可以暂停看这几个步骤，我们准备使用它：</p>
+<p>下面我们来学习<code>pxe</code>的构建和配置。在我的实验环境中需要有这样几个步骤，大家可以暂停播放。看一下这几个步骤。首先我们需要配置<code>DHCP</code> 服务器，在我的实验环境中有一个现成的<code>Windows</code> 的<code>DHCP server</code> ，我们准备使用它，可能在您的环境里边，你可能使用其它的 <code>DHCP</code> 组件，比如说 Linux 下的ISC 的<code>DHCP Server</code> 或者那个简化版的 <code>DNSmasq</code>。</p>
+<p>我们等一会再给大家来做介绍。</p>
+<h3 id="dhcp-服务器的配置">DHCP 服务器的配置
+</h3><p>我们先看一下 <code>Windows</code> 上怎么来配置 <code>dhcp</code>吧，让它来支持 PXE的服务。<code>Windows</code> 的DHCP 服务器的配置很简单，我们在图形界面里边找到 <code>DHCP server</code> 的管理器，根据你的场景，你可以选择在整个服务器上做全局的，也可以针对<code>某一个作用域</code>做一个它<code>特定的配置</code>。</p>
+<p>我的环境比较简单，我就在服务器上做全局的设置，所以说我在服务器选项里边，我选择配置选项，然后我添加<code>66</code>和<code>67</code>，就像我现在找到 <code>066</code>，然后点中前面的<code>小对勾</code>，然后在下边输入我的规划中的<code>tftp 服务器的 IP 地址</code>,我的 IP 地址是 192.168.1.29，然后再往下面,指定 <code>067</code>告诉的 PXE 客户端，从这个 tftp 服务器里面<code>下载哪个文件</code>，比如说我这个文件名就叫<code>pxelinux.0</code>引导程序，那我选中它，最后我点的确认就可以了</p>
+<p>Windows 服务器上已经有多个<code> DHCP 作用域</code>。为了不逐个作用域单独配置，选择在“服务器选项”这一级添加 <code>066 和 067</code>。
+•	066（启动服务器主机名）：填 <code>TFTP 服务器地址 192.168.1.29</code>。在 PXE 语义里，它告诉客户端去哪台服务器下载启动文件。
+•	067（启动文件名）：<code>填 pxelinux.0</code>。客户端会到 TFTP 根目录下找这个文件。
+•	在 Windows DHCP 管理器中，可以配置在服务器选项（对所有作用域生效）或作用域选项（仅对该网段生效）。为了省事放在服务器选项；实际环境应按网段规划选择。
+•	填完后在图形界面 <code>066/067</code> 的值；必要时<code>重启 DHCP 服务</code>或在客户端重新<code>获取租约</code>。
+Windows 界面还显示 006 DNS 服务器等其他选项。注意：066 是“启动服务器主机名”，不是 DNS 服务器；不要把它和 006 混淆。</p>
+<p><img src="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/DHCP%E6%9C%8D%E5%8A%A1%E5%99%A8%E9%80%89%E9%A1%B9.png"
+	width="650"
+	height="456"
+	srcset="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/DHCP%E6%9C%8D%E5%8A%A1%E5%99%A8%E9%80%89%E9%A1%B9_hu_7fefb414e93571a7.png 480w, /p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/DHCP%E6%9C%8D%E5%8A%A1%E5%99%A8%E9%80%89%E9%A1%B9_hu_5c7f6c37d4a84432.png 1024w"
+	loading="lazy"
+	
+		alt="DHCP服务器选项"
+	
+	
+		class="gallery-image" 
+		data-flex-grow="142"
+		data-flex-basis="342px"
+	
+></p>
+<p>我们可以最后,在这个图形管理界面里边我们做一些复查</p>
+<p>如果你不是<code>yum install dhcp</code> ,那默认情况下它会安装 internet系统协议，也就是 <code>ISC</code> 的DHCP 服务器</p>
+<h3 id="linux-isc-dhcpnext-server-与-filename">Linux ISC DHCP：next-server 与 filename
+</h3><p><img src="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E9%85%8D%E7%BD%AEDHCP%E7%9A%84config.png"
+	width="832"
+	height="498"
+	srcset="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E9%85%8D%E7%BD%AEDHCP%E7%9A%84config_hu_505fafe24e92a7a7.png 480w, /p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E9%85%8D%E7%BD%AEDHCP%E7%9A%84config_hu_fe41a6333231dcff.png 1024w"
+	loading="lazy"
+	
+		alt="Linux ISC DHCP Server 配置示例（next-server、filename、subnet）"
+	
+	
+		class="gallery-image" 
+		data-flex-grow="167"
+		data-flex-basis="400px"
+	
+></p>
+<ul>
+<li>如果不使用 Windows DHCP，Linux 下常见的是 ISC DHCP Server（dhcp 包）</li>
+</ul>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
+</span><span class="lnt"> 2
+</span><span class="lnt"> 3
+</span><span class="lnt"> 4
+</span><span class="lnt"> 5
+</span><span class="lnt"> 6
+</span><span class="lnt"> 7
+</span><span class="lnt"> 8
+</span><span class="lnt"> 9
+</span><span class="lnt">10
+</span><span class="lnt">11
+</span><span class="lnt">12
+</span><span class="lnt">13
+</span><span class="lnt">14
+</span><span class="lnt">15
+</span><span class="lnt">16
+</span><span class="lnt">17
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl">yum install dhcp
+</span></span><span class="line"><span class="cl">vi /etc/dhcpd.conf
+</span></span><span class="line"><span class="cl">ddns-update-style interim;
+</span></span><span class="line"><span class="cl">allow booting;
+</span></span><span class="line"><span class="cl">allow bootp;
+</span></span><span class="line"><span class="cl">next-server 192.168.1.29;        # TFTP 服务器地址（siaddr） 66
+</span></span><span class="line"><span class="cl">filename &#34;pxelinux.0&#34;;           # 启动文件名 67 
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">default-lease-time 1800;
+</span></span><span class="line"><span class="cl">max-lease-time 7200;
+</span></span><span class="line"><span class="cl">ping-check true;
+</span></span><span class="line"><span class="cl">option domain-name-servers 192.168.0.1; 
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">subnet 192.168.0.0 netmask 255.255.255.0 {
+</span></span><span class="line"><span class="cl">    range 192.168.0.128 192.168.0.220;
+</span></span><span class="line"><span class="cl">    option routers 192.168.0.1;
+</span></span><span class="line"><span class="cl">    option broadcast-address 192.168.0.255;
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>•	next-server 设置 BOOTP 的 siaddr，filename 设置 file 字段；很多 PXE 固件优先使用这两个头部字段;
+•	<code>allow booting; allow bootp;</code> 允许 BOOTP/PXE 请求；用来确保 PXE 客户端可以被服务。
+•	图里 subnet 192.168.0.0/24、range 192.168.0.128–220、DNS/网关 192.168.0.1 是独立示例，不是实验的 192.168.1.0/24 网段；照抄时要把网段、地址池、服务器地址全部换成自己的环境;
+•	RHEL/CentOS 7 的配置文件路径可能是 <code>/etc/dhcpd.conf</code>，也可能是 <code>/etc/dhcp/dhcpd.conf</code>；不同版本/打包方式不同，先用 <code>rpm -qc dhcp</code> 查。启动前用 dhcpd -t -cf /etc/dhcp/dhcpd.conf 做语法检查;
+•	如果同时要服务 BIOS 和 UEFI，需要加 option architecture-type code 93 = unsigned integer 16; 并用条件表达式按 00:07/00:09 返回 BOOTX64.EFI。这属于现代对照， CentOS 7.3 BIOS 实验用不到;</p>
+<p>如果想让服务器显式下发 66/67，也可以在 ISC 中写 option tftp-server-name &ldquo;192.168.1.29&rdquo;; 和 option bootfile-name &ldquo;pxelinux.0&rdquo;;；但很多场景只用 next-server/filename 就够了。两者可以同时用，排查时要明确客户端读的是哪一组;</p>
+<p>安装完了以后，你在 <code>etc </code>下的 dhcpd.conf(<code>/etc/dhcpd.conf</code>) 这个文件里面，你可以也可以<code>设定全局</code>的，或者你可以设定<code>某一个子网</code>的，比如说我这个就是设置的全局的,指定什么叫 <code>next server 192.168.1.29</code>,就是我们刚才说图形管理界面的 option 066，然后再往下,你指定那个 file，name 就是我们刚才所说的图形管理界面的option 067，你这个选项的,来<code>告诉客户端 UUT去下载什么样的文件</code>。</p>
+<h3 id="dnsmasq把-dhcp-与-tftp-放在一起">dnsmasq：把 DHCP 与 TFTP 放在一起
+</h3><p>如果你没有用 ISC 的<code>DHCP server</code>，你可以使用这个叫 DNS masq 这个很小巧的一个 DNS 和DHCP 的配置工具，它和 ISC 的配置的方法类似。首先你要在这个 Linux 机上你要安装: yum install dnsmasq，通过yum来进行安装，或者通过 APP 来安装，安装完了以后你可以配置 etc 下DNS masq.conf(/etc/dnsmasq.conf) 这个文件，在这个里边,我们来指定的 dpch boot = pxelinux.0，里面指定两个我们的 PXE 的pxelinux.0 这个文件，pxeserver 这个文件指定它就可以了。</p>
+<p><img src="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E9%85%8D%E7%BD%AEdnsmasq%E7%9A%84config.png"
+	width="832"
+	height="476"
+	srcset="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E9%85%8D%E7%BD%AEdnsmasq%E7%9A%84config_hu_aaa43efe14aeaae.png 480w, /p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E9%85%8D%E7%BD%AEdnsmasq%E7%9A%84config_hu_8864d9d503bccefb.png 1024w"
+	loading="lazy"
+	
+		alt="配置dnsmasq的config"
+	
+	
+		class="gallery-image" 
+		data-flex-grow="174"
+		data-flex-basis="419px"
+	
+></p>
+<p>dnsmasq 是一个小而全的 DNS/DHCP/TFTP 工具,同时提供 DHCP 和 TFTP 的配置：</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
+</span><span class="lnt"> 2
+</span><span class="lnt"> 3
+</span><span class="lnt"> 4
+</span><span class="lnt"> 5
+</span><span class="lnt"> 6
+</span><span class="lnt"> 7
+</span><span class="lnt"> 8
+</span><span class="lnt"> 9
+</span><span class="lnt">10
+</span><span class="lnt">11
+</span><span class="lnt">12
+</span><span class="lnt">13
+</span><span class="lnt">14
+</span><span class="lnt">15
+</span><span class="lnt">16
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="k">-</span> yum install dnsmasq
+</span></span><span class="line"><span class="cl"><span class="k">-</span> vi /etc/dnsmasq.conf
+</span></span><span class="line"><span class="cl">interface=eno16777736,lo
+</span></span><span class="line"><span class="cl">domain=centos7.lan
+</span></span><span class="line"><span class="cl">dhcp-range=eno16777736,192.168.1.3,192.168.1.253,255.255.255.0,1h
+</span></span><span class="line"><span class="cl">dhcp-boot=pxelinux.0,pxeserver,192.168.1.29
+</span></span><span class="line"><span class="cl">dhcp-option=3,192.168.1.1
+</span></span><span class="line"><span class="cl">dhcp-option=6,192.168.1.1,8.8.8.8
+</span></span><span class="line"><span class="cl">server=8.8.4.4
+</span></span><span class="line"><span class="cl">dhcp-option=28,10.0.0.255
+</span></span><span class="line"><span class="cl">dhcp-option=42,0.0.0.0
+</span></span><span class="line"><span class="cl">pxe-prompt=&#34;Press F8 for menu.&#34;, 60
+</span></span><span class="line"><span class="cl">pxe-service=x86PC, &#34;Install CentOS 7 from network server 192.168.1.29&#34;, pxelinux
+</span></span><span class="line"><span class="cl">enable-tftp
+</span></span><span class="line"><span class="cl">tftp-root=/var/lib/tftpboot
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>•	<code>dhcp-boot=pxelinux.0</code>,<code>pxeserver,192.168.1.29</code> 等价于指定 <code>bootfile</code> + <code>TFTP server</code>；其中 <code>pxeserver</code> 是服务器名，如果客户端无法解析，可换成可解析的主机名或按 dnsmasq 版本使用地址参数;
+•	<code>dhcp-option=3</code> 是<code>默认网关</code>（router），<code>dhcp-option=6</code> 是 <code>DNS</code>实际应写完整的 192.168.1.1;
+•	<code>enable-tftp + tftp-root=/var/lib/tftpboot</code> 让 <code>dnsmasq</code> 自己充当 <code>TFTP 服务器</code>；另外安装了 <code>tftp-server</code>，如果两者同时提供 TFTP，<code>需要避免端口</code>/<code>文件服务冲突</code>，<code>通常二选一</code>;
+•	pxe-prompt/pxe-service 是 dnsmasq 的 PXE 提示/服务选项，配置里写了，但不影响 dhcp-boot 的核心作用；现代环境里还要按 UEFI 架构加条件;
+•	dnsmasq 配置修改后用 dnsmasq &ndash;test 检查语法，再重启服务；注意 dnsmasq 本身也可能占用 67 端口，和 ISC dhcpd <code>不能同时服务同</code>一广播域。</p>
+<p>好，这样的话我们就完成了第一个动作，我们配置<code>DHCP server</code>，告诉 DHCP 客户端，你一些最基本的 IP 地址的同时，还是告诉你你去哪个地方找 TFTP server，从那个TFTP serve服务器上下载什么样的文件</p>
+<div class="table-wrapper"><table>
+	<thead>
+			<tr>
+					<th>方案</th>
+					<th>典型配置入口</th>
+					<th>如何下发启动信息</th>
+					<th>适用场景</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>Windows DHCP</code></td>
+					<td>图形界面/服务器选项/作用域选项</td>
+					<td>066/067；DNS 等常规选项</td>
+					<td>已有 <code>Windows DHCP 基础设施</code>的教室/企业</td>
+			</tr>
+			<tr>
+					<td><code>ISC DHCP</code></td>
+					<td><code>/etc/dhcp/dhcpd.conf</code></td>
+					<td><code>next-server</code>/<code>filename</code>，可显式 option 66/67</td>
+					<td><code>Linux 服务器</code>集中管理；需要精细策略</td>
+			</tr>
+			<tr>
+					<td><code>dnsmasq </code></td>
+					<td><code>/etc/dnsmasq.conf</code></td>
+					<td><code>dhcp-boot</code>、<code>dhcp-range</code>，可自带 TFTP</td>
+					<td><code>小型实验室</code>、边缘环境、快速搭建</td>
+			</tr>
+	</tbody>
+</table></div>
+<p>DHCP 的 PXE 配置本质是<code>“让客户端拿到 IP，同时知道去哪台服务器下载哪个文件”</code>。<code>Windows 用 066/067</code>，<code>ISC 用 next-server/filename（或显式 option）</code>，<code>dnsmasq 用 dhcp-boot</code>；三者不要同时在一个广播域里抢答。</p>
+<h3 id="创建kickstart文件k-与-anaconda">创建Kickstart文件K 与 Anaconda
+</h3><p>第二个步骤创建 Kickstart的文件，这是一个可选</p>
+<p>我们都知道 Kickstart是 Red Hat &amp; RHEL &amp; CentOS里面常用的一种无人值守安装的回答文件，那在你通过Anaconda的来进行安装的过程中啊，当你需要提供一些参数的时候，这个Anaconda的这个安装程序，会首先<code>去你所指定的一个Web服务器</code>:FTP 服务器啊，或者光盘啊或者U盘啊，总之在一个位置上去找这个文件，你要指定一个参数，<code>ks 等于什么</code></p>
+<p>然后,如果这个文件里面有关于你的一些配置，比如说主机名 IP 地址，然后防火墙的配置，如果有设置的话，那他,就用这个参数</p>
+<p>如果没有找到这个设置的话，可能,就需要,你使用<code>手工</code>来进行<code>干预</code>。</p>
+<p>在我的场景里边，在这个 DHCP 服务器上，也就是我叫 192.168.1.11 那个机器上，我恰巧有一个Web服务，那我在这个Web服务上,我创建了一个很小的一个文本文件，那这个文本文件的示例就是在这样:
+这个我回头会把这个我的 Kickstart的这个文件给大家</p>
+<h3 id="pxe-只负责把安装程序拉起来">PXE 只负责把安装程序拉起来
+</h3><p>装什么系统、怎么分区、建什么用户、装哪些包，则由 Kickstart 文件描述。实验把 Kickstart 作为“可选”步骤，因为不做 ks 也可以进入 Anaconda 手工安装。</p>
+<p><img src="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E5%88%9B%E5%BB%BAKickstart.png"
+	width="832"
+	height="432"
+	srcset="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E5%88%9B%E5%BB%BAKickstart_hu_1da6ae663797d1db.png 480w, /p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E5%88%9B%E5%BB%BAKickstart_hu_7af62385af56073b.png 1024w"
+	loading="lazy"
+	
+		alt="创建 Kickstart 文件（可选）：Kickstart 的作用与示例 URL"
+	
+	
+		class="gallery-image" 
+		data-flex-grow="192"
+		data-flex-basis="462px"
+	
+></p>
+<h3 id="anaconda-是什么-1">Anaconda 是什么
+</h3><p>Anaconda 是 <code>RHEL/CentOS 的安装程</code>。它运行在安装环境的<code>initramfs根文件系统</code>里，可以在文<code>本界面（TUI）</code>或<code>图形界面(GUI)</code>中接受参数，也可以在无人值守时读取 <code>Kickstart</code> 文件。
+•	Kickstart 是一种无人值守安装的回答文件：把安装过程中会问的<code>时区、语言、网络、root 密码、分区、软件包</code>等提前写进一个文件。
+•	安装程序在需要参数时会先找 Kickstart 文件；如果找到对应设置就直接采用，<code>找不到才需要人工干预</code>。
+•	实验的 Kickstart 通过 Web 服务器提供<code>：http://192.168.1.11/2.txt</code>。
+•	ks= vs inst.ks=：ks= 是较老的别名，inst.ks= 是更明确的现代写法；实验的菜单/文档里可能写 ks=，现代文档建议用 inst.ks=。
+•	Anaconda 安装完成后会在目标系统生成 <code>/root/anaconda-ks.cfg</code>，可以作为下一次安装的模板。
+Anaconda它在内核/initramfs 启动之后运行，不是前面的 pxelinux 菜单。</p>
+<h3 id="kickstart-文件">Kickstart 文件
+</h3><p>浏览器中查看 <code>http://192.168.1.11/2.txt</code> 的画面对应 <code>kickstart.txt</code></p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
+</span><span class="lnt"> 2
+</span><span class="lnt"> 3
+</span><span class="lnt"> 4
+</span><span class="lnt"> 5
+</span><span class="lnt"> 6
+</span><span class="lnt"> 7
+</span><span class="lnt"> 8
+</span><span class="lnt"> 9
+</span><span class="lnt">10
+</span><span class="lnt">11
+</span><span class="lnt">12
+</span><span class="lnt">13
+</span><span class="lnt">14
+</span><span class="lnt">15
+</span><span class="lnt">16
+</span><span class="lnt">17
+</span><span class="lnt">18
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl">auth --enableshadow --passalgo=sha512
+</span></span><span class="line"><span class="cl">text
+</span></span><span class="line"><span class="cl">firstboot --enable
+</span></span><span class="line"><span class="cl">ignoredisk --only-use=sda
+</span></span><span class="line"><span class="cl">keyboard --vckeymap=us --xlayouts=&#39;us&#39;
+</span></span><span class="line"><span class="cl">lang en_US.UTF-8
+</span></span><span class="line"><span class="cl">network  --hostname=localhost.localdomain
+</span></span><span class="line"><span class="cl">rootpw 123456
+</span></span><span class="line"><span class="cl">firewall --disable
+</span></span><span class="line"><span class="cl">selinux --disable
+</span></span><span class="line"><span class="cl">timezone --utc Asia/Shanghai
+</span></span><span class="line"><span class="cl">clearpart --none --initlabel
+</span></span><span class="line"><span class="cl">reboot
+</span></span><span class="line"><span class="cl">%packages
+</span></span><span class="line"><span class="cl"><span class="ni">@core</span>
+</span></span><span class="line"><span class="cl"><span class="ni">@base</span>
+</span></span><span class="line"><span class="cl">net-tools
+</span></span><span class="line"><span class="cl">%end
+</span></span></code></pre></td></tr></table>
+</div>
+</div><div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl"><span class="gh"># 现代 CentOS/RHEL 7/8/9 菜单中常见的写法
+</span></span></span><span class="line"><span class="cl">append initrd=centos7.3/<span class="sb">`initrd.img`</span> ip=dhcp \
+</span></span><span class="line"><span class="cl">    inst.repo=ftp://192.168.1.29/pub/centos7.3 \
+</span></span><span class="line"><span class="cl">    inst.ks=http://192.168.1.11/2.txt
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>•	<code>inst.repo </code>指定安装源（<code>FTP/HTTP/NFS</code> 等）；<code>inst.ks</code> 指定 <code>Kickstart 文件</code>。
+•	如果菜单只写了 inst.repo，Anaconda 仍可进入交互安装；加上 inst.ks 且 ks 完整时，才会完全无人值守。
+•	如果 ks 里的安装源与 inst.repo 不一致，<code>命令行 inst.repo 通常优先</code>；排查时不要只看 ks 文件。
+•	Kickstart 的<code>路径不要写错</code>：文件在 Web/HTTP 服务器上时要确认 <code>URL</code> 能直接<code>访问、权限可读、防火墙放行</code>。</p>
+<p>Anaconda 是安装程序，Kickstart 是安装回答文件；ks= 是旧别名，inst.ks= 更明确。实验的 kickstart.txt 只能作为旧模板参考，缺少 bootloader/autopart 且含明文弱密码；要真正自动安装，必须修正 ks 并在菜单里传入 inst.ks。</p>
+<h2 id="安装syslinux软件包">安装syslinux软件包
+</h2><p>PXE 的 BIOS 引导器 pxelinux.0 来自<code> syslinux 软件包</code>；实验还安装了一个跟 <code>FAT </code>文件系统有关的 mtools。</p>
+<p>下面我们就需要在192.1681.29 TFTP服务器上安装syslinux启动加载器</p>
+<h3 id="syslinux-是一个套件">syslinux 是一个套件
+</h3><p><img src="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E5%AE%89%E8%A3%85syslinux%E5%90%AF%E5%8A%A8%E5%8A%A0%E8%BD%BD%E5%99%A8.png"
+	width="832"
+	height="428"
+	srcset="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E5%AE%89%E8%A3%85syslinux%E5%90%AF%E5%8A%A8%E5%8A%A0%E8%BD%BD%E5%99%A8_hu_bd278ab3ac9b8cb.png 480w, /p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E5%AE%89%E8%A3%85syslinux%E5%90%AF%E5%8A%A8%E5%8A%A0%E8%BD%BD%E5%99%A8_hu_ec4d7e504195ca4d.png 1024w"
+	loading="lazy"
+	
+		alt="安装 syslinux：rpm -qi syslinux（4.05-13.el7）及 rpm -ql 输出"
+	
+	
+		class="gallery-image" 
+		data-flex-grow="194"
+		data-flex-basis="466px"
+	
+></p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span><span class="lnt">5
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl">syslinux 是一个引导加载器套件，常见成员包括：
+</span></span><span class="line"><span class="cl">•	syslinux：从 FAT 文件系统本地引导。
+</span></span><span class="line"><span class="cl">•	extlinux：从 ext2/ext3/ext4 等文件系统引导。
+</span></span><span class="line"><span class="cl">•	pxelinux：PXE 网络引导，本实验用到的 pxelinux.0 就在这里。
+</span></span><span class="line"><span class="cl">•	isolinux：从 ISO 9660 光盘引导，CentOS 安装光盘的 BIOS 引导菜单就是 isolinux。
+</span></span></code></pre></td></tr></table>
+</div>
+</div><h3 id="syslinux-405-13el7安装和查看">syslinux-4.05-13.el7安装和查看：
+</h3><div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl">yum -y install syslinux
+</span></span><span class="line"><span class="cl">rpm -qi syslinux
+</span></span><span class="line"><span class="cl">rpm -ql syslinux
+</span></span><span class="line"><span class="cl">rpm -ql syslinux | grep -i pxelinux
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p><img src="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/rpm-ql.png"
+	width="675"
+	height="406"
+	srcset="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/rpm-ql_hu_c29e2c0631b52fdf.png 480w, /p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/rpm-ql_hu_4c9839dd279fd89e.png 1024w"
+	loading="lazy"
+	
+		alt=" rpm -ql syslinux 输出：/usr/bin、/usr/share/doc 等 "
+	
+	
+		class="gallery-image" 
+		data-flex-grow="166"
+		data-flex-basis="399px"
+	
+>
+<img src="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/syslinux%E6%96%87%E6%A1%A3list.png"
+	width="832"
+	height="490"
+	srcset="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/syslinux%E6%96%87%E6%A1%A3list_hu_211b80c874f0c24.png 480w, /p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/syslinux%E6%96%87%E6%A1%A3list_hu_1134c6fb1cce6b4.png 1024w"
+	loading="lazy"
+	
+		alt=" /usr/share/syslinux 下的模块文件列表 "
+	
+	
+		class="gallery-image" 
+		data-flex-grow="169"
+		data-flex-basis="407px"
+	
+>
+<img src="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/syslinux%E7%9A%84pxelinux.png"
+	width="1274"
+	height="284"
+	srcset="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/syslinux%E7%9A%84pxelinux_hu_810bdc64acb537e6.png 480w, /p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/syslinux%E7%9A%84pxelinux_hu_8691f5af1ef4a295.png 1024w"
+	loading="lazy"
+	
+		alt=" 在 /usr/share/syslinux 中定位 pxelinux.0 "
+	
+	
+		class="gallery-image" 
+		data-flex-grow="448"
+		data-flex-basis="1076px"
+	
+></p>
+<p>rpm -qi 查看版本、描述；
+rpm -ql 列出包内文件,展示了 /usr/share/syslinux 下的大量模块；可以看到 gpxelinux.0 和 pxelinux.0 同时存在。
+实验要用的是 pxelinux.0。
+pxelinux.0 会依赖同目录下的模块与配置，比如 ldlinux.c32、menu.c32（不同 syslinux 版本依赖不同）；因此实验把<code> /usr/share/syslinux/*</code> 全部拷贝到 <code>TFTP 根目录</code>，虽然不够精简，但能保证模块齐全。</p>
+<h3 id="syslinux启动加载器这个软件包是用来做什么的"><code>syslinux</code>启动加载器，这个软件包是用来做什么的？
+</h3><p>还记得我们讲PXE原理的时候说，要从TFTP服务器上下载那个名字怪怪的<code>pxelinux.0</code>这个文件，这个文件，就是<code>syslinux这个启动加载器的其中一个文件</code>，当然还有其他的文件，那我们先看一下它的安装吧，它的安装很简单：</p>
+<p>你如果通过<code> yum -y</code>的话，它会把一些，它所需要的一些依赖包，比如说mtools等等，也都给安装完。
+安装完以后我们得做实验的，还要做研究的，比如我们看一下这个软件包的信息，这里面包括它的一些版本啊，一些描述啊等等。</p>
+<p>它的描述说<code>syslinux它是一个套件</code>，它是一个<code>引导加载器</code>，它支持 <code>DOS FAT Linux ext2/3</code> 等多种文件系统，也支持IOS 这种光盘介质，安装完了以后，通过ql，看一下syslinux里面代理了哪些软件包，因为你要知道这些软件包装在哪里，随后我们要把一下相应的一些文件复制到TFTP的根下</p>
+<h3 id="tftp-前的实验环境"><code>TFTP</code> 前的实验环境：
+</h3><p>这是我已经做好的一个实验环境，<code>rpm </code>，它这个包啊我已经装完了，我们 就 <code>rpm -ql syslinux </code>  回车
+<img src="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/rpm-ql.png"
+	width="675"
+	height="406"
+	srcset="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/rpm-ql_hu_c29e2c0631b52fdf.png 480w, /p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/rpm-ql_hu_4c9839dd279fd89e.png 1024w"
+	loading="lazy"
+	
+		alt=" rpm -ql syslinux 输出：/usr/bin、/usr/share/doc 等 "
+	
+	
+		class="gallery-image" 
+		data-flex-grow="166"
+		data-flex-basis="399px"
+	
+></p>
+<p>我们看一下东西比较多哈，你看一下它里边有什么，这里边有一些<code>/usr/bin/</code>下的一些文件这个我们用不着</p>
+<p><img src="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/syslinux%E6%96%87%E6%A1%A3list.png"
+	width="832"
+	height="490"
+	srcset="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/syslinux%E6%96%87%E6%A1%A3list_hu_211b80c874f0c24.png 480w, /p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/syslinux%E6%96%87%E6%A1%A3list_hu_1134c6fb1cce6b4.png 1024w"
+	loading="lazy"
+	
+		alt=" syslinux文档list "
+	
+	
+		class="gallery-image" 
+		data-flex-grow="169"
+		data-flex-basis="407px"
+	
+></p>
+<p>还有一些与<code>文档有关的(/doc/)</code>，比如说你想写菜单怎么来写，你如果想用 ISO 来做 Linux 来引导的时候怎么来做，你都可以看它的这个帮助里边，实际上最主要的是我们要拷贝一些这样的一些文件，就是<code>usr/share</code>下边的这样一些文件</p>
+<p><img src="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/syslinux%E7%9A%84pxelinux.png"
+	width="1274"
+	height="284"
+	srcset="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/syslinux%E7%9A%84pxelinux_hu_810bdc64acb537e6.png 480w, /p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/syslinux%E7%9A%84pxelinux_hu_8691f5af1ef4a295.png 1024w"
+	loading="lazy"
+	
+		alt=" syslinux的pxelinux"
+	
+	
+		class="gallery-image" 
+		data-flex-grow="448"
+		data-flex-basis="1076px"
+	
+></p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl">这里边有一些是与菜单有关的，有一些是与我配置文件有关的，比如说我们找一下我们那个叫 pxelinux，然后是我们来看一下,实际上我们要找这个<span class="sb">`pxelinux.0`</span>这个文件
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p><code>syslinux</code> 是引导器套件，<code>pxelinux.0</code> 是 <code>BIOS PXE</code> 的引导器；<code>mtools</code> 是 FAT 工具，<code>不是 PXE 的核心</code>。把所有 <code>syslinux 模块拷到 TFTP 根目录</code>，保证模块齐全；现代环境用最小复制并考虑 UEFI/iPXE。</p>
+<h2 id="ftp-服务器配置与安装介质">FTP 服务器配置与安装介质
+</h2><p>好<code>syslinux</code>  软件包我们安装完了，下面我们就需要在 <code>192.168.1.29</code> 这个机器上，我们再来<code>配置 FTP 服务器</code>，同时我们把 <code>centOS7.3</code> 的一些安装文件也<code>拷贝</code>到这个 <code>FTP</code> 服务器上，我在 <code>193.168.1.29 TFTP</code> 上我可以通过<code>yum -y install vsftpd</code>，这个大家比较熟悉的 <code>FTP</code> 服务器的这个<code>组件安装</code>，安装完了以后，我准备把我 <code>centOS 7.3 的安装文件</code>，<code>拷贝</code>到这个<code> FTP</code> 的它的<code>根目录</code>下，那我们看一下我这个准备 centOS 7.3 安装文件的过程，首先我在这个 FTP 的<code>anonymous</code> 就匿名账户可以访问的 <code>pub </code>下，我也不改它目录了，就默认情况下这个目录，是 anonymous，就匿名账户的话它可以来访问，我在场景里面我可能将来以后通过这个里面有 7.3 啊或者是呃 7.2 啊或者是 ubuntu啊或者等等，其他的，我干脆我在<code>/pub/下面建一些不同的目录</code>，方便以后我这个环境可以部署其他的操作系统。</p>
+<p><img src="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/FTP%E6%9C%8D%E5%8A%A1%E5%99%A8%E9%85%8D%E7%BD%AE.png"
+	width="832"
+	height="422"
+	srcset="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/FTP%E6%9C%8D%E5%8A%A1%E5%99%A8%E9%85%8D%E7%BD%AE_hu_ea0e06079f1aced5.png 480w, /p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/FTP%E6%9C%8D%E5%8A%A1%E5%99%A8%E9%85%8D%E7%BD%AE_hu_1f046c92bd57dc96.png 1024w"
+	loading="lazy"
+	
+		alt=" FTP服务器配置"
+	
+	
+		class="gallery-image" 
+		data-flex-grow="197"
+		data-flex-basis="473px"
+	
+></p>
+<p>安装介质有几百 MB 到几 GB，不适合用 <code>TFTP</code> 传输。FTP 在实验（CentOS 7.3 / Windows 2003）是很常见的选择：安装快、可以匿名访问、<code>vsftpd 配置简单</code>。现代的替代方案是 <code>HTTP/HTTPS</code>，原理相同，只是协议不同。</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
+</span><span class="lnt"> 2
+</span><span class="lnt"> 3
+</span><span class="lnt"> 4
+</span><span class="lnt"> 5
+</span><span class="lnt"> 6
+</span><span class="lnt"> 7
+</span><span class="lnt"> 8
+</span><span class="lnt"> 9
+</span><span class="lnt">10
+</span><span class="lnt">11
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl">yum -y install vsftpd
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">mkdir /var/ftp/pub/centos7.3
+</span></span><span class="line"><span class="cl">cp -r <span class="sb">`/mnt/cdrom/*`</span> /var/ftp/pub/centos7.3/
+</span></span><span class="line"><span class="cl">chmod -R 755 /var/ftp/pub/
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">systemctl start vsftpd
+</span></span><span class="line"><span class="cl">systemctl enable vsftpd  <span class="ni">#自启动</span>
+</span></span><span class="line"><span class="cl">firewall-cmd --add-service=ftp --permanent
+</span></span><span class="line"><span class="cl">firewall-cmd --reload
+</span></span><span class="line"><span class="cl">测试：浏览器打开 ftp://192.168.1.29/pub/centos7.3
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>我建了这个目录了以后，我把我的光盘里边的，就是我已经 <code>mount</code> 到<code>/mnt/cdrom/*</code>下面，<code>所有的光盘这个目录</code>，全部考到了我<code>新建这个文件夹/var/ftp/pub/centos7.3里头</code>，然后我更改的它的一些权限<code>chmod -R 755 /var/ftp/pub/</code></p>
+<p>对于我们的这个场景里边可能还会需要一些额外的配置，这里面包括我的<code>防火墙的配置</code>，另外我希望我的 <code>FTP</code> 服务器是<code>自动启动</code>的，由于我是CentOS 7.3，所以说我可以通过 <code>systemctl </code>来控制 <code>vsftpd</code> 的它的一个<code>自动启动的状态</code>。</p>
+<p>另外通过 firewall command、这个命令来添加一个 <code>FTP </code>的服务，好，你直接做完了以后，一定要做一个测试，你要保证，你的 <code>FTP</code> 服务器，是可以访问的，比如说最简单的，我打开我浏览器，这就是我的呃拷贝到这个 FTP 匿名账户可以访问的这个目录下。</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl">测试：<span class="sb">`浏览器打开`</span> ftp://192.168.1.29/pub/centos7.3
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>其中 /mnt/cdrom 是已经<code>挂载的 CentOS 7.3 安装盘</code>。复制完成后，<code>/var/ftp/pub/centos7.3 就是安装树</code>，FTP URL 为 ftp://192.168.1.29/pub/centos7.3。</p>
+<p><img src="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/CentOS%E7%9A%84%E7%B4%A2%E5%BC%95.png"
+	width="458"
+	height="338"
+	srcset="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/CentOS%E7%9A%84%E7%B4%A2%E5%BC%95_hu_adcbfef08547c667.png 480w, /p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/CentOS%E7%9A%84%E7%B4%A2%E5%BC%95_hu_31495d068d77408a.png 1024w"
+	loading="lazy"
+	
+		alt=" CentOS的索引"
+	
+	
+		class="gallery-image" 
+		data-flex-grow="135"
+		data-flex-basis="325px"
+	
+></p>
+<p>上图是浏览器访问 FTP 目录的结果，可以看到 <code>repodata</code>、<code>images</code>、<code>isolinux</code>、<code>EFI</code>、<code>.treeinfo</code> 等<code>安装树内容</code>。对 CentOS 7.3 来说，至少要有 <code>.treeinfo</code> 和<code> repodata</code>，<code>安装程序才能把它识别为安装源</code>。</p>
+<h3 id="web--ftp--的instrepo--instks">Web / FTP  的inst.repo &amp; inst.ks
+</h3><p>实验用 Web 服务器 192.168.1.11 放 Kickstart，而 FTP 服务器 192.168.1.29 放 CentOS 7.3 安装介质；内核参数里用 <code>inst.repo=ftp://192.168.1.29/pub/centos7.3 指定安装源</code>，用 <code>inst.ks=http://192.168.1.11/2.txt 指定 Kickstart</code>。两个 URL 分别指向不同的服务，<code>注意不要写混</code></p>
+<h3 id="ftp-的细节与排错">FTP 的细节与排错
+</h3><p>•	匿名访问：实验的 <code>vsftpd</code> 使用默认匿名配置，浏览器能直接打开 /pub/centos7.3。生产环境建议禁用匿名、使用认证，或者直接改用 <code>HTTP</code>。
+•	防火墙：FTP 21/tcp 只是控制连接，数据连接还涉及主动/被动端口；如果防火墙只开了 21，浏览器能登录但列目录可能卡住。实验为了演示，通常直接放行 ftp service；现代更推荐 HTTP。
+•	权限：<code>chmod -R 755 /var/ftp/pub/</code> 让匿名用户能读取；如果文件权限/父目录 execute 位不对，vsftpd 返回 550。
+•	SELinux：实验环境关闭 SELinux；开启的现代环境还要检查 ftpd_full_access、文件上下文和 firewalld。
+•	安装树完整性：<code>.treeinfo 缺失</code>、<code>repodata 损坏</code>、<code>ISO 复制不完整</code>，都会让 <code>Anaconda 找不到仓库</code>。
+现代对照：RHEL 8/9 依然可以使用 FTP，但通常更推荐 <code>HTTP/HTTPS</code> 提供安装树；也可以把 Kickstart 和安装树都放在 HTTP 上，减少协议和防火墙端口。无论用哪种协议，内核参数里的 inst.repo 和 Anaconda 实际访问的 URL 必须一致。</p>
+<h3 id="ftp-一句话">FTP 一句话：
+</h3><p>FTP 只是“提供安装树”的一种方式；实验用 vsftpd 提供 CentOS 7.3 安装文件，用 Web 提供 Kickstart。理解 FTP 的目录、URL、权限和防火墙后，换成 HTTP 也是同样的安装源配置思路。</p>
+<h2 id="tftp-服务器配置">TFTP 服务器配置
+</h2><p>TFTP 服务器是<code> PXE 的核心</code>。它不需要很大容量，但必须把正确的文件放在正确的目录：<code>pxelinux.0</code>、<code>菜单配置</code>、<code>内核</code>和 <code>initrd</code> 缺一不可。花了大量时间在 <code>rpm -ql、rpm -qc、ls</code> 上，就是为了让这些路径完全对上。</p>
+<h3 id="安装-tftp-server-并理解服务">安装 tftp-server 并理解服务
+</h3><p><img src="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/TFTP%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%9C%8D%E5%8A%A1%E9%85%8D%E7%BD%AE.png"
+	width="832"
+	height="430"
+	srcset="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/TFTP%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%9C%8D%E5%8A%A1%E9%85%8D%E7%BD%AE_hu_741fa5b9268bec77.png 480w, /p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/TFTP%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%9C%8D%E5%8A%A1%E9%85%8D%E7%BD%AE_hu_5323a419be9cc500.png 1024w"
+	loading="lazy"
+	
+		alt=" TFTP服务器服务配置 "
+	
+	
+		class="gallery-image" 
+		data-flex-grow="193"
+		data-flex-basis="464px"
+	
+></p>
+<p>我们看一下它tftp，服务器的配置包括了<code>有服务器的安装</code>yum -y install tftp-server，<code>配置 PXE所需要的文件</code>，以及来创建我们<code> PXE启动的引导菜单</code>default menu.c32等等。</p>
+<p>配置 PXE所需要的文件:</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span><span class="lnt">5
+</span><span class="lnt">6
+</span><span class="lnt">7
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl">cp -r /usr/share/syslinux/* /var/lib/tftpboot/
+</span></span><span class="line"><span class="cl">mkdir /var/lib/tftpboot/pxelinux.cfg
+</span></span><span class="line"><span class="cl">vi /var/lib/tftpboot/pxelinux.cfg/default
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">mkdir /var/lib/tftpboot/centos7.3
+</span></span><span class="line"><span class="cl">cp /mnt/cdrom/images/pxeboot/vmlinuz /var/lib/tftpboot/centos7.3/
+</span></span><span class="line"><span class="cl">cp /mnt/cdrom/images/pxeboot/<span class="sb">`initrd.img`</span> /var/lib/tftpboot/centos7.3/
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>Tftp 服务器的安装是很简单的，我们可以通过 yum -y install tftp-server。我们作为学习的话，你安装完了以后不要急于往下面来做，你可以来做一些考察性的操作</p>
+<p>我们还切到咱们那个实验环境，rpm -qi tftp-server这里边告诉我们这个 tftp 协议的一些描述:
+<img src="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/rpm-qi.png"
+	width="832"
+	height="326"
+	srcset="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/rpm-qi_hu_88101a307359c4cd.png 480w, /p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/rpm-qi_hu_c1f57615d5f97927.png 1024w"
+	loading="lazy"
+	
+		alt=" rpm -qi tftp-server 查询包信息 "
+	
+	
+		class="gallery-image" 
+		data-flex-grow="255"
+		data-flex-basis="612px"
+	
+></p>
+<p><img src="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/tftp%E5%8D%8F%E8%AE%AE%E6%8F%8F%E8%BF%B0.png"
+	width="832"
+	height="500"
+	srcset="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/tftp%E5%8D%8F%E8%AE%AE%E6%8F%8F%E8%BF%B0_hu_7df40238c3e8d6da.png 480w, /p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/tftp%E5%8D%8F%E8%AE%AE%E6%8F%8F%E8%BF%B0_hu_2a5629bcb0cb3800.png 1024w"
+	loading="lazy"
+	
+		alt=" rpm -qi tftp-server 输出 "
+	
+	
+		class="gallery-image" 
+		data-flex-grow="166"
+		data-flex-basis="399px"
+	
+></p>
+<p>然后我们可以再看一下，它的安装文件都有哪些，我们可以 rpm -ql tftp-server 对不对，我们看一下这个服务器的组件 list, 这里边他介绍了我有哪些服务啊，我的一些帮助文件，我的一些配置文件，</p>
+<p><img src="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/tftp%E7%BB%84%E4%BB%B6list.png"
+	width="832"
+	height="410"
+	srcset="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/tftp%E7%BB%84%E4%BB%B6list_hu_d029872cdfcd7aa3.png 480w, /p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/tftp%E7%BB%84%E4%BB%B6list_hu_5c42792c192872f5.png 1024w"
+	loading="lazy"
+	
+		alt=" rpm -ql tftp-server：服务文件、帮助、/var/lib/tftpboot"
+	
+	
+		class="gallery-image" 
+		data-flex-grow="202"
+		data-flex-basis="487px"
+	
+></p>
+<p><img src="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/rpm-ql.png"
+	width="675"
+	height="406"
+	srcset="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/rpm-ql_hu_c29e2c0631b52fdf.png 480w, /p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/rpm-ql_hu_4c9839dd279fd89e.png 1024w"
+	loading="lazy"
+	
+		alt=" rpm -ql tftp-server：服务文件、帮助、/var/lib/tftpboot "
+	
+	
+		class="gallery-image" 
+		data-flex-grow="166"
+		data-flex-basis="399px"
+	
+></p>
+<p>我们可以通过 rpm -qc tftp-server,我们看一下它的 configure file，我们可以看到唉这是它列出来的:</p>
+<p><img src="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/rpm-qc.png"
+	width="832"
+	height="120"
+	srcset="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/rpm-qc_hu_87968f7cb90d92ce.png 480w, /p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/rpm-qc_hu_fd73a4308d6f4aca.png 1024w"
+	loading="lazy"
+	
+		alt=" rpm -qc tftp-server：/etc/xinetd.d/tftp "
+	
+	
+		class="gallery-image" 
+		data-flex-grow="693"
+		data-flex-basis="1664px"
+	
+></p>
+<p>我们可以cat 一下，你可以看看它里边的一些配置，大家可以暂停一下这里边有一个很重要的一个参数，就是我启用 tftpd 这个守护进程的时候，我给它传递一个参数，这个参数 -s后面的指定的我们这个 tftp 这个文件服务的它的根目录 /var/lib/tftpboot，所以说我们可以看看这个目录里边有什么。</p>
+<p><img src="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/tftp%E5%8F%82%E6%95%B0.png"
+	width="832"
+	height="434"
+	srcset="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/tftp%E5%8F%82%E6%95%B0_hu_15f94f1da68c3957.png 480w, /p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/tftp%E5%8F%82%E6%95%B0_hu_6f0abc9d4ac3db0a.png 1024w"
+	loading="lazy"
+	
+		alt="  /etc/xinetd.d/tftp 内容：server_args=-s /var/lib/tftpboot、disable=yes "
+	
+	
+		class="gallery-image" 
+		data-flex-grow="191"
+		data-flex-basis="460px"
+	
+></p>
+<p><code>/etc/xinetd.d/tftp </code>显示<code>：server_args = -s /var/lib/tftpboot</code>，这就是 <code>TFTP 的根目录</code>；<code>disable = yes</code> 表示由 <code>xinetd 管理时默认未启用</code>。如果你的系统用 xinetd 管理 TFTP，需要把 disable 改为 no 并重启 xinetd（或按发行版的方式启用）；如果使用 systemd 的 <code>tftp.socket</code>，则直接启用 socket。
+实验的 CentOS 7.3 里同时能看到 <code>/usr/lib/systemd/system/tftp.service </code>和 <code>xinetd 的配置</code>；不同小版本/安装方式可能走不同管理方式。理解目标就行：<code>TFTP 服务必须监听 UDP 69，根目录必须是 /var/lib/tftpboot</code>。</p>
+<p>好，这里边是我已经拷贝了有一些，实际上你如果刚装完了以后，这个文件是空的，而这些文件是怎么来的？</p>
+<p>是我用了 copy 命令:cp -r /usr/share/syslinux/* /var/lib/tftpboot</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
+</span><span class="lnt"> 2
+</span><span class="lnt"> 3
+</span><span class="lnt"> 4
+</span><span class="lnt"> 5
+</span><span class="lnt"> 6
+</span><span class="lnt"> 7
+</span><span class="lnt"> 8
+</span><span class="lnt"> 9
+</span><span class="lnt">10
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl">cp -r /usr/share/syslinux/* /var/lib/tftpboot/
+</span></span><span class="line"><span class="cl"><span class="gh"># 其中和本实验直接相关的常用文件：
+</span></span></span><span class="line"><span class="cl"><span class="gh"># pxelinux.0   ldlinux.c32   menu.c32   vesamenu.c32   chain.c32
+</span></span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"> 
+</span></span><span class="line"><span class="cl">•	实验做法：全量复制<span class="sb">` /usr/share/syslinux/* `</span>到 TFTP 根目录，简单但会带入很多用不到的模块。
+</span></span><span class="line"><span class="cl">•	较精简的做法：至少保留 <span class="sb">`pxelinux.0、ldlinux.c32、menu.c32`</span>（如果用文本菜单）或 vesamenu.c32（如果做图形菜单），以及所需的 chain 模块。
+</span></span><span class="line"><span class="cl">•	现代 syslinux 6.04：pxelinux.0 运行时需要同目录的 ldlinux.c32；RHEL 9 也可能使用 syslinux-tftpboot 包。实验的 4.05 较老，但把全部文件复制走也不会缺模块。
+</span></span><span class="line"><span class="cl">•	UEFI 不靠 pxelinux：需要 BOOTX64.EFI（shim）+ grubx64.efi + grub.cfg；不要以为复制 pxelinux.0 就能 UEFI 启动。
+</span></span><span class="line"><span class="cl">现代 RHEL 8/9 中，syslinux 仍在，但 PXE 场景也越来越多地使用 iPXE（ipxe.efi/undionly.kpxe）和 UEFI HTTP Boot。理解 pxelinux 的配置方式，对读老教程、维护老机房仍然很有用。
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>我将 syslinux 我们那个引导加载器这个目录下的所有的文件我拷贝到这个目录下，当然我这个目录下并不是说所有文件都一定要用于 PXE 的启动，我也懒省事儿，我哗啦把所有东西都拷到这个/var/lib/tftpboot</p>
+<p>TFTP 服务器由 tftp-server 软件包提供，守护进程是 /usr/sbin/in.tftpd。课件先安装包、查看包信息、列出文件、查看配置文件：</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl">yum -y install tftp-server
+</span></span><span class="line"><span class="cl">rpm -qi tftp-server
+</span></span><span class="line"><span class="cl">rpm -ql tftp-server
+</span></span><span class="line"><span class="cl">rpm -qc tftp-server
+</span></span></code></pre></td></tr></table>
+</div>
+</div><h3 id="准备-tftp-根目录与文件">准备 TFTP 根目录与文件
+</h3><p><img src="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/tftp%E6%96%87%E4%BB%B6%E7%94%B1%E6%9D%A5.png"
+	width="832"
+	height="314"
+	srcset="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/tftp%E6%96%87%E4%BB%B6%E7%94%B1%E6%9D%A5_hu_8bf4b9469228626c.png 480w, /p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/tftp%E6%96%87%E4%BB%B6%E7%94%B1%E6%9D%A5_hu_ba9358b6fec325de.png 1024w"
+	loading="lazy"
+	
+		alt=" 复制 syslinux 文件后的 /var/lib/tftpboot 列表 "
+	
+	
+		class="gallery-image" 
+		data-flex-grow="264"
+		data-flex-basis="635px"
+	
+>
+<img src="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/tftp%E6%96%87%E4%BB%B6%E7%94%B1%E6%9D%A5%E4%BA%8C.png"
+	width="832"
+	height="620"
+	srcset="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/tftp%E6%96%87%E4%BB%B6%E7%94%B1%E6%9D%A5%E4%BA%8C_hu_712da9d8e836429.png 480w, /p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/tftp%E6%96%87%E4%BB%B6%E7%94%B1%E6%9D%A5%E4%BA%8C_hu_897143b555b7f37b.png 1024w"
+	loading="lazy"
+	
+		alt=" 复制后的文件列表（更多模块） "
+	
+	
+		class="gallery-image" 
+		data-flex-grow="134"
+		data-flex-basis="322px"
+	
+></p>
+<h3 id="tftp命令步骤">TFTP命令步骤
+</h3><p>安装后 /var/lib/tftpboot 初始是空的（或只有你创建的目录），执行步骤是：</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span><span class="lnt">5
+</span><span class="lnt">6
+</span><span class="lnt">7
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl">cp -r /usr/share/syslinux/* /var/lib/tftpboot/
+</span></span><span class="line"><span class="cl">mkdir /var/lib/tftpboot/pxelinux.cfg
+</span></span><span class="line"><span class="cl">vi /var/lib/tftpboot/pxelinux.cfg/default
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">mkdir /var/lib/tftpboot/centos7.3
+</span></span><span class="line"><span class="cl">cp /mnt/cdrom/images/pxeboot/vmlinuz /var/lib/tftpboot/centos7.3/
+</span></span><span class="line"><span class="cl">cp /mnt/cdrom/images/pxeboot/<span class="sb">`initrd.img`</span> /var/lib/tftpboot/centos7.3/
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>开始时，ls /var/lib/tftpboot 只有 centos7.3 目录；通过复制 syslinux 文件后的列表（包括 pxelinux.0、menu.c32、ldlinux.c32 等）。这些文件来自 /usr/share/syslinux，所以 syslinux 包的安装是前置条件。</p>
+<p>TFTP 课件配置展示：
+<img src="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/TFTP%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%9C%8D%E5%8A%A1%E9%85%8D%E7%BD%AE.png"
+	width="832"
+	height="430"
+	srcset="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/TFTP%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%9C%8D%E5%8A%A1%E9%85%8D%E7%BD%AE_hu_741fa5b9268bec77.png 480w, /p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/TFTP%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%9C%8D%E5%8A%A1%E9%85%8D%E7%BD%AE_hu_5323a419be9cc500.png 1024w"
+	loading="lazy"
+	
+		alt=" TFTP服务器服务配置 "
+	
+	
+		class="gallery-image" 
+		data-flex-grow="193"
+		data-flex-basis="464px"
+	
+></p>
+<p>进入 pxelinux.cfg/default 编辑的命令：</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl">vi /var/lib/tftpboot/pxelinux.cfg/default
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>创建 centos7.3 并复制内核/initrd 的命令：</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl">mkdir /var/lib/tftpboot/centos7.3
+</span></span><span class="line"><span class="cl">cp /mnt/cdrom/images/pxeboot/vmlinuz /var/lib/tftpboot/centos7.3/
+</span></span><span class="line"><span class="cl">cp /mnt/cdrom/images/pxeboot/<span class="sb">`initrd.img`</span> /var/lib/tftpboot/centos7.3/
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>启动/启用 TFTP 服务：</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl">systemctl start tftp
+</span></span><span class="line"><span class="cl">systemctl enable tftp
+</span></span></code></pre></td></tr></table>
+</div>
+</div><h3 id="注意tftp几个路径点">注意TFTP几个路径点：
+</h3><div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span><span class="lnt">5
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl">•	<span class="sb">`pxelinux.0`</span> 放在 TFTP 根 <span class="sb">`/var/lib/tftpboot`</span>/；pxelinux.cfg/default 放在 <span class="sb">`pxelinux.cfg/ 子目录`</span>；内核和 initrd 放在 <span class="sb">`centos7.3/ 子目录`</span>。
+</span></span><span class="line"><span class="cl">•	pxelinux.cfg 目录名必须准确；default 是文件名。配置示例文件叫 pxe-defult.txt，那是拼写错误，实际部署时必须改名为 default。
+</span></span><span class="line"><span class="cl">•	内核路径 centos7.3/vmlinuz 和 centos7.3/<span class="sb">`initrd.img`</span> 要跟 TFTP 根目录下的实际路径一致；如果改了目录名，菜单里的 kernel/append 也要改。
+</span></span><span class="line"><span class="cl">•	ldlinux.c32 是较新 syslinux 的必需模块； syslinux 4.05 把全部模块都拷过去，避免缺件。
+</span></span><span class="line"><span class="cl">实验使用了 /mnt/cdrom/images/pxeboot/ 下的内核和 initrd；在某些镜像里也可能用 /mnt/isolinux/，以实际 ISO 目录为准。
+</span></span></code></pre></td></tr></table>
+</div>
+</div><h3 id="启动-tftp-并排查验证">启动 TFTP 并排查验证
+</h3><div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span><span class="lnt">5
+</span><span class="lnt">6
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl">systemctl start tftp
+</span></span><span class="line"><span class="cl">systemctl enable tftp
+</span></span><span class="line"><span class="cl"><span class="gh"># 或在现代系统上：
+</span></span></span><span class="line"><span class="cl">systemctl enable --now tftp.socket
+</span></span><span class="line"><span class="cl">ss -lunp &#39;sport = :69&#39;
+</span></span><span class="line"><span class="cl">systemctl status tftp
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>最后的启动命令是 systemctl start tftp / systemctl enable tftp。现代 RHEL 8/9 推荐 tftp.socket，由 socket 激活 in.tftpd；不要只看到服务没有常驻就以为失败，socket 监听也算正常。
+验证时最直接的办法是 TCP/UDP 端口检查和实际传输：</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span><span class="lnt">5
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl">ss -lunp &#39;sport = :69&#39;
+</span></span><span class="line"><span class="cl">tftp 192.168.1.29
+</span></span><span class="line"><span class="cl">tftp&gt; binary
+</span></span><span class="line"><span class="cl">tftp&gt; get pxelinux.0
+</span></span><span class="line"><span class="cl">tftp&gt; quit
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>如果 get 返回 file not found，优先检查 TFTP 根目录、文件名大小写和权限；如果 timeout，优先检查服务是否监听、防火墙 69/udp、客户端与服务器是否同一网络。</p>
+<h3 id="tftp目录结构">TFTP目录结构
+</h3><div class="table-wrapper"><table>
+	<thead>
+			<tr>
+					<th>路径</th>
+					<th>用途</th>
+					<th>实验是否必需</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>/var/lib/tftpboot/pxelinux.0</code></td>
+					<td>BIOS PXE 第一阶段引导器</td>
+					<td>必需</td>
+			</tr>
+			<tr>
+					<td><code>/var/lib/tftpboot/pxelinux.cfg/default</code></td>
+					<td>默认启动菜单/配置文件</td>
+					<td>必需</td>
+			</tr>
+			<tr>
+					<td><code>/var/lib/tftpboot/menu.c32</code></td>
+					<td>文本菜单模块（如果使用 menu）</td>
+					<td>课程菜单必需</td>
+			</tr>
+			<tr>
+					<td><code>/var/lib/tftpboot/ldlinux.c32</code></td>
+					<td>syslinux 模块（较新版本必需）</td>
+					<td>建议保留</td>
+			</tr>
+			<tr>
+					<td><code>/var/lib/tftpboot/centos7.3/vmlinuz</code></td>
+					<td>CentOS 7.3 内核</td>
+					<td>必需</td>
+			</tr>
+			<tr>
+					<td><code>/var/lib/tftpboot/centos7.3/</code>initrd.img``</td>
+					<td>CentOS 7.3 安装 initramfs</td>
+					<td>必需</td>
+			</tr>
+			<tr>
+					<td><code>/var/lib/tftpboot/BOOTX64.EFI</code> 等</td>
+					<td>UEFI shim/GRUB/grub.cfg</td>
+					<td>现代 UEFI 场景</td>
+			</tr>
+	</tbody>
+</table></div>
+<p>TFTP 服务器的关键不是“装包”，而是路径：pxelinux.0 在根，pxelinux.cfg/default 在子目录，内核/initrd 在 centos7.3/，菜单里的路径也要一致。TFTP 启动后要确认 UDP 69 在监听，并用客户端实际下载文件验证。</p>
+<h3 id="default">default
+</h3><p>目录下了，然后你需要在这个目录下创建一个新的文件夹，注意这个文件夹你必须叫 <code>pxelinux.cfg</code>，注意这个是一个文件夹，然后在这个文件夹中你创建一个文本文件<code>default</code>,这个文本文件是干什么用的？</p>
+<p>就是客户端 PXE 客户端 UUT ，它执行了 pxelinux.0 以后，它还会从这个<code>/var/lib/tftpboot</code>目录下去下载一些文件，其中有一个文件是,他如果前面有优先级，他去找符合自己的 <code>ID/SN</code> 的，符合自己Mac的，如果这些东西都没有的话，默认的它要用到它<code>default</code>，所以说我啊,这个实验环境我没有做一些精细化的控控制，就是所有的客户端都会拿这个文件<code>default</code>，那这个文件就是我要后边要配置的引导菜单或者叫配置文件 cfg</p>
+<h4 id="pxelinux0-查找配置的标准顺序">pxelinux.0 查找配置的标准顺序
+</h4><p><code>pxelinux.0</code> 是 <code>BIOS PXE</code> 的 <code>Syslinux 网络引导程序</code>，由网卡 PXE ROM 下载执行。它在 TFTP 上的 <code>pxelinux.cfg</code> 目录按顺序尝试：UUID、带 <code>01-</code> 前缀格式化后的 MAC、客户端 IP 的十六进制（逐步截断），最后<code> default</code>。</p>
+<p>从 TFTP 的 <code>pxelinux.cfg/</code> 依次尝试，找到第一个存在的文件就停止：</p>
+<ol>
+<li><strong>客户端 UUID</strong>（PXE 栈上报的，小写标准 UUID 格式；部分老 BIOS 无效）
+<code>pxelinux.cfg/b8945908-d6a6-41a9-611d-74a6ab80b83d</code></li>
+<li><strong>MAC 地址</strong>：以太网 ARP type=1，文件名 <code>01-</code> + MAC，冒号换成 <code>-</code>、小写
+例 MAC <code>88:99:AA:BB:CC:DD</code> → <code>pxelinux.cfg/01-88-99-aa-bb-cc-dd</code></li>
+<li><strong>分配到的 IP，转为大写十六进制</strong>；找不到就从尾部逐位删掉继续试（网段分组）
+例 <code>192.0.2.91</code> → <code>C000025B</code>，接着试 <code>C000025</code>、<code>C00002</code> ……</li>
+</ol>
+<h3 id="tftp-设成自动启动"><code>TFTP</code> 设成自动启动
+</h3><p>我们这个先做完，然后再往下的话，我需要在这个<code>/var/lib/tftpboot/</code>  <code>boot</code> 这个目录下，我需要把 CentOS 7.3 的内核文件就是或者叫内核压缩文件:<code>vmlinuz</code>，以及我的已经初始化的 <code>RAM disk</code> 的镜像文件:<code>initrd.img</code> ，就是它的根文件系统要拷贝到这个/var/lib/tftpboot/centos7.3目录下，这个根据你自己的需要，然后我希望将来我这个环境里边可能会部署多个操作系统，那他们的内核文件和<code>RAM Disk</code>的这个镜像文件是不一样的，所以说我在这个下面创建了一个什么？</p>
+<p>创建了一个文件夹/centos7.3，然后分门别类来作为一些拷贝。</p>
+<p>好，那这这个做完了以后，你就把 tftp 设成自动启动</p>
+<h2 id="pxe-启动菜单配置">PXE 启动菜单配置
+</h2><p>菜单<code>menu.c32</code>是 PXE 的<code>“交互层”</code>。实验菜单用的是 <code>pxelinux</code> 的 menu.c32，配置文件是<code> /var/lib/tftpboot/pxelinux.cfg/default</code>。逐行讲了 <code>default、prompt、timeout、ONTIMEOUT、</code>menu title<code>、label、menu label、</code>menu default<code>、kernel、append、localboot</code>，这一章按这些指令重排。</p>
+<h3 id="配置文件menuc32-与全局指令">配置文件、menu.c32 与全局指令
+</h3><p><img src="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E9%85%8D%E7%BD%AEPXE%E6%9C%8D%E5%8A%A1%E5%99%A8.png"
+	width="832"
+	height="412"
+	srcset="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E9%85%8D%E7%BD%AEPXE%E6%9C%8D%E5%8A%A1%E5%99%A8_hu_acc7b8e9cf1b05ee.png 480w, /p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E9%85%8D%E7%BD%AEPXE%E6%9C%8D%E5%8A%A1%E5%99%A8_hu_e14d2bc2099569f9.png 1024w"
+	loading="lazy"
+	
+		alt=" 配置 PXE 菜单：default menu.c32、prompt 0、timeout 300、ONTIMEOUT local 及示例菜单 "
+	
+	
+		class="gallery-image" 
+		data-flex-grow="201"
+		data-flex-basis="484px"
+	
+></p>
+<p>最重要的,是我们的这个操作就是如何来配置我的 <code>PXE 的启动的菜单</code>
+这个菜单配置文件里边的这些设置值，大家可以看一下 syslinux里边man 帮助，其中有详细的说明，就着我做这个实验，我给大家简单过一下，这里边有一个 <code>default menu.c32</code>，这是一个什么</p>
+<p>这就是说，我们现在这个程序</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
+</span><span class="lnt"> 2
+</span><span class="lnt"> 3
+</span><span class="lnt"> 4
+</span><span class="lnt"> 5
+</span><span class="lnt"> 6
+</span><span class="lnt"> 7
+</span><span class="lnt"> 8
+</span><span class="lnt"> 9
+</span><span class="lnt">10
+</span><span class="lnt">11
+</span><span class="lnt">12
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl">default menu.c32
+</span></span><span class="line"><span class="cl">prompt 0
+</span></span><span class="line"><span class="cl">timeout 300
+</span></span><span class="line"><span class="cl">ONTIMEOUT local
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="sb">`menu title`</span> ########## PXE Boot Menu ##########
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">label linux
+</span></span><span class="line"><span class="cl">  menu label ^Install system
+</span></span><span class="line"><span class="cl">  <span class="sb">`menu default`</span>
+</span></span><span class="line"><span class="cl">  kernel centos7.3/vmlinuz
+</span></span><span class="line"><span class="cl">  append initrd=centos7.3/<span class="sb">`initrd.img`</span> ip=dhcp inst.repo=ftp://192.168.1.29/pub/centos7.3
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>逐项解释：
+•	<code>default menu.c32</code>：告诉 pxelinux 加载 menu.c32 菜单模块，而不是直接显示原始 boot: 提示符。
+•	<code>prompt 0</code>：关闭 pxelinux 的命令行 boot: 提示符。它不会禁用菜单；菜单仍然会显示、仍然可以用方向键选择。prompt 1 才会出现 boot: 提示符。
+•	<code>timeout 300</code>：30 秒后自动选择默认项（单位是 1/10 秒）。timeout 0 表示一直等待，不自动启动。
+•	<code>ONTIMEOUT local</code>：超时后启动 label local（本机硬盘）。实验配置里把默认项设为安装，但超时后走本地启动，避免无人值守时误装。
+•	<code>menu title</code>：菜单顶部显示的标题，可以改成自己的文字。</p>
+<h3 id="anaconda-的-tui"><code>Anaconda </code>的 <code>TUI</code>
+</h3><p>你看你要启动这个菜单的程序，它是一个实际上一个 <code>Anaconda 的 TUI</code>，当然也有一个更漂亮的，比如说有<code>背景图片的 gui</code>，这时候你可以指定我调用这个菜单了,以后用另外一个还有这样一个，<code>prompt 0</code>这个中间提示多长时间，就是我中间那个这个提示多长时间，然后一直等着用户的操作（timeout 0）</p>
+<h3 id="pxe-boot-menu-蓝色菜单"><code>PXE Boot Menu </code>蓝色菜单
+</h3><p>然后再往下摊报的就是说等着用户操作，如果要是超时，用户一直没有选择的话，那我是怎么做，我就从本地来引导（ONTIMEOUT local）</p>
+<p><code>prompt 0</code>：关闭 <code>syslinux</code> 的命令行提示符（boot: 提示符），不会直接跳到 <code>boot</code>: 等待手动敲内核命令；<code>prompt 1 才会出现 boot</code>: 命令行。 配合这里 <code>default menu.c32</code>，它会加载菜单模块，展示图片里这个蓝色选择菜单；timeout 300 倒计时，超时后执行 <code>ONTIMEOUT local（从本地硬盘启动）</code>。 注意：不是 “禁止选择菜单”，菜单依然可以上下选，只是不给你原始 boot: 命令行。</p>
+<p><img src="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/TUI%E4%BA%8C.png"
+	width="752"
+	height="158"
+	srcset="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/TUI%E4%BA%8C_hu_890599f5ccadf4bf.png 480w, /p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/TUI%E4%BA%8C_hu_226bd7e6195838d4.png 1024w"
+	loading="lazy"
+	
+		alt=" PXE Boot Menu 蓝色菜单（Install system 高亮） "
+	
+	
+		class="gallery-image" 
+		data-flex-grow="475"
+		data-flex-basis="1142px"
+	
+></p>
+<h3 id="menu-title"><code>menu title</code>
+</h3><p>然后再往下的是 <code>menu title</code></p>
+<p><img src="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/menu_title.png"
+	width="616"
+	height="52"
+	srcset="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/menu_title_hu_fb5575790a318ade.png 480w, /p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/menu_title_hu_fc82bf8b8ff2befe.png 1024w"
+	loading="lazy"
+	
+		alt=" menu title 行 "
+	
+	
+		class="gallery-image" 
+		data-flex-grow="1184"
+		data-flex-basis="2843px"
+	
+></p>
+<p>就是上面<code>TUI的标题</code>，这些写的比较简单就是，<code>井号井号井号</code>，然后写一堆东西，你可以写一些你自己的有个性的一些菜单的名称</p>
+<h3 id="vesarescue-与本地启动">vesa、rescue 与本地启动
+</h3><p>菜单还包含三个辅助条目：</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
+</span><span class="lnt"> 2
+</span><span class="lnt"> 3
+</span><span class="lnt"> 4
+</span><span class="lnt"> 5
+</span><span class="lnt"> 6
+</span><span class="lnt"> 7
+</span><span class="lnt"> 8
+</span><span class="lnt"> 9
+</span><span class="lnt">10
+</span><span class="lnt">11
+</span><span class="lnt">12
+</span><span class="lnt">13
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl">label vesa
+</span></span><span class="line"><span class="cl">  menu label Install system with ^basic video driver
+</span></span><span class="line"><span class="cl">  kernel centos7.3/vmlinuz
+</span></span><span class="line"><span class="cl">  append initrd=centos7.3/<span class="sb">`initrd.img`</span> ip=dhcp inst.xdriver=vesa nomodeset inst.repo=ftp://192.168.1.29/pub/centos7.3
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">label rescue
+</span></span><span class="line"><span class="cl">  menu label ^Rescue installed system
+</span></span><span class="line"><span class="cl">  kernel centos7.3/vmlinuz
+</span></span><span class="line"><span class="cl">  append initrd=centos7.3/<span class="sb">`initrd.img`</span> rescue
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">label local
+</span></span><span class="line"><span class="cl">  menu label Boot from ^local drive
+</span></span><span class="line"><span class="cl">  localboot 0xffff
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>•	<code>vesa</code>：当显卡驱动/图形模式有问题时，用基本 VGA 驱动安装。i<code>nst.xdriver=vesa、nomodeset </code>是<code>CentOS 7</code>时代常见参数。
+•	<code>rescue</code>：进入救援模式；<code>append ... rescue </code>会传入相应参数。
+•	<code>local</code>：<code>localboot 0xffff </code>表示从<code>本地硬盘启动</code>。配合 <code>ONTIMEOUT local</code>，无人值守等待超时后会回到本机硬盘。</p>
+<p>然后再往下我们来看一下，我这个里边有几个可选项，这时候我们可以在启动的时候可以按上下箭头来进行选择，由于我这个是那种 TUI，所以说<code>没有鼠标</code>，如果你要是选择图形界面的这个菜单的这个引导程序的话，还可以再用鼠标，那我们再往看来的话，<code>1234 那我针对这 1234 这个选项里面</code>,<code>有不同不同的 label</code> 。你看我这个 Label 我给它起个名字，这是标签的名字，这个叫 Linux，然后这个叫 vesa 这个叫做rescue 这个叫 logo这个是你自己定义的名字，它不会再显示在其中:</p>
+<p><img src="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/TUI%E4%BA%8C.png"
+	width="752"
+	height="158"
+	srcset="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/TUI%E4%BA%8C_hu_890599f5ccadf4bf.png 480w, /p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/TUI%E4%BA%8C_hu_226bd7e6195838d4.png 1024w"
+	loading="lazy"
+	
+		alt=" PXE Boot Menu 蓝色菜单 "
+	
+	
+		class="gallery-image" 
+		data-flex-grow="475"
+		data-flex-basis="1142px"
+	
+></p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl"> 蓝色菜单就是 menu.c32 的界面；<span class="sb">`menu_title.png`</span>是<span class="sb">`menu title`</span> 行。<span class="sb">`menu.c32`</span> 是<span class="sb">`文本菜单`</span>，<span class="sb">`vesamenu.c32 `</span>是<span class="sb">`图形菜单`</span>，可以配背景图。不同版本的支持不同，但配置结构类似。
+</span></span><span class="line"><span class="cl"><span class="sb">` pxelinux `</span>查找配置文件的顺序通常是从<span class="sb">` MAC 地址、IP 十六进制串`</span>开始，找不到再逐级回退，最后才是 <span class="sb">`default`</span>。实验没有做精细的按机器配置，所以所有客户端都读 default。如果要做“按机器定制”，可以利用这一点。
+</span></span></code></pre></td></tr></table>
+</div>
+</div><h3 id="manual-label"><code>manual label</code>
+</h3><p>如果要是很友好的显示怎么看，这里面就是我们的 <code>manual label</code> 。<code>Manual label</code> 里边,比如说第一个 label 叫安装操作系统 <code>install system</code>，那我希望,这个里边有快捷键，比如说我这个 I是快捷键，你可以摁 I直接跳到这个里边，它需要有高亮显示，所以说你就在前面，你用这个尖角符号 <code>^</code>来加了前面。好，这是第一个。</p>
+<p>然后你看下面这个 b 对吧？我的基本的视频驱动<code>basic video driver</code>，显卡驱动，我希望这个 B 作为快捷方式那怎么做，啊那您就在这个basic 前面这个小 B前面加一个什么？加一个尖角符号。好</p>
+<p>同样,那我们来看一下,还是是第一个，然后下面<code>menu default</code> 是什么意思？</p>
+<p>就是我这么多 label 的时候，你如果不选的话是谁？我这个第一开始启动的时候选项是在哪里，比如说希望我启动的时候默认的选项，就是这个<code>高亮那个条在哪一个</code> ,就是<code>menu default</code>显示出来，这个就在 defeat，默认在哪个label</p>
+<h3 id="labelmenu-labelkernel-与-append"><code>label</code>、<code>menu label</code>、<code>kernel</code> 与 <code>append</code>
+</h3><h4 id="菜单条目的核心是-label">菜单条目的核心是 label：
+</h4><div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span><span class="lnt">5
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl">label linux
+</span></span><span class="line"><span class="cl">  menu label ^Install system
+</span></span><span class="line"><span class="cl">  <span class="sb">`menu default`</span>
+</span></span><span class="line"><span class="cl">  kernel centos7.3/vmlinuz
+</span></span><span class="line"><span class="cl">  append initrd=centos7.3/<span class="sb">`initrd.img`</span> ip=dhcp inst.repo=ftp://192.168.1.29/pub/centos7.3
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>•	<code>label linux</code>：给这个条目起一个内部名字，后面 <code>menu default</code>/ONTIMEOUT 会用这个名字引用。
+•	menu label <code>^</code>Install system：菜单上显示的文字。^ 后面的字符是快捷键，例如按 I 选择这一项。
+•	<code>menu default</code>：这个条目是默认高亮项；没有这个标记时，默认项通常由 default 指令或首个 label 决定。
+•	<code>kernel centos7.3/vmlinuz</code>：指定内核文件；路径相对 TFTP 根目录。
+•	<code>append initrd=centos7.3/</code>initrd.img<code> ...</code>：传给内核的参数；initrd= 指定 initramfs 路径，后面跟 ip=dhcp、inst.repo= 等。</p>
+<h4 id="initrd-路径">initrd 路径
+</h4><p><img src="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E7%BA%A2%E5%9C%88%E6%A0%87%E5%87%BAinitrd%E8%B7%AF%E5%BE%84.png"
+	width="624"
+	height="166"
+	srcset="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E7%BA%A2%E5%9C%88%E6%A0%87%E5%87%BAinitrd%E8%B7%AF%E5%BE%84_hu_6a5503336d24fa68.png 480w, /p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E7%BA%A2%E5%9C%88%E6%A0%87%E5%87%BAinitrd%E8%B7%AF%E5%BE%84_hu_71709c10729e45e.png 1024w"
+	loading="lazy"
+	
+		alt=" 红圈标出 initrd 路径 "
+	
+	
+		class="gallery-image" 
+		data-flex-grow="375"
+		data-flex-basis="902px"
+	
+>
+<img src="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/ip=dhcp.png"
+	width="832"
+	height="68"
+	srcset="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/ip=dhcp_hu_15d9bb044b7cc2ad.png 480w, /p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/ip=dhcp_hu_6c470cd3971903be.png 1024w"
+	loading="lazy"
+	
+		alt=" 红圈标出 initrd 路径 "
+	
+	
+		class="gallery-image" 
+		data-flex-grow="1223"
+		data-flex-basis="2936px"
+	
+>
+用红圈强调了 initrd 路径；一定要保证 append initrd=&hellip; 的文件真实存在，且和 kernel 来自同一个 CentOS 7.3 版本。
+<code>ip=dhcp 让内核/initramfs 再次通过 DHCP 获取网络</code>；inst.repo=ftp://&hellip; 指定安装源。图 46/47 分别是 <code>ip=dhcp</code> 和 inst.repo= 的局部放大。inst.repo 是较新的写法；旧版菜单里的 method= 只作为历史对照，现代 RHEL 8/9 不要照抄。</p>
+<h4 id="回到实验拓扑">回到实验拓扑
+</h4><p><img src="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E9%80%9A%E8%BF%87PXE%E9%83%A8%E7%BD%B2CentOS.png"
+	width="832"
+	height="460"
+	srcset="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E9%80%9A%E8%BF%87PXE%E9%83%A8%E7%BD%B2CentOS_hu_726016b60ece992f.png 480w, /p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E9%80%9A%E8%BF%87PXE%E9%83%A8%E7%BD%B2CentOS_hu_526a5a36e7907f35.png 1024w"
+	loading="lazy"
+	
+		alt=" 通过PXE部署CentOS "
+	
+	
+		class="gallery-image" 
+		data-flex-grow="180"
+		data-flex-basis="434px"
+	
+></p>
+<p>客户端要从 DHCP 拿到 IP 和 filename，从 192.168.1.29 的 TFTP 取启动文件，从 FTP 取安装树，从 Web .11 取 Kickstart。菜单里的地址和这里的拓扑要一一对应</p>
+<h2 id="控制权路径">控制权路径
+</h2><p>然后再往下这两个是很关键的，我这个是一个简化的一个写法。我里边告诉我，引导加载的时候你 <code>pxelinux.0</code>，<code>pxelinux.0</code>启动完菜单了以后，我选第一个的话</p>
+<p>那这样的话这个<code>pxelinux.0</code>这个程序，会在从 tftp 服务器上，注意啊，是从 tftp 服务器上来下载的这个 Linux 内核的这个文件<code>centos7.3/vmlinuz</code>，就是我们看一下这个应该叫内核压缩的文件吧，看<code>vmlinuz</code>后面有个 Z。</p>
+<p>那对于这个压缩文件，这个<code>centos7.3/vmlinu</code>内核加载了以后，我需要有 <code>**RAM disk**</code>：把一段内存当成一块磁盘来用，咱们都知道 Linux 启动的时候，你需要有一个加载到内存的一个小的一个根文件系统，对不对？好，那我也是从这个里边 7.3 这个版本啦, initrd 的这个 <code>RAM disk</code> 的 <code>image</code> .</p>
+<p>把<code>vmlinuz</code> 和 <code>initrd.img</code>这两个加载下来。然后再往下的话，我们后续的安装的时候，我这个 PXE 客户端,我要再有一个 IP 地址啊，这时候注意，因为你现在,这个控制权控制是在谁手里的？已经是到这个 Linux 内核了</p>
+<p>和我们之前的<code>pxelinux.0</code> 已经没有关系了,注意啊和之前<code>pxelinux.0</code>已经没有关系，就像接力棒一样，<code>pxelinux.0</code>把<code>vmlinuz</code> 和 <code>initrd.img</code>这个东西加载下来 &amp; 解压缩了以后,把它转起来，把操作系统控制权这个接力棒给了谁了？</p>
+<p>给了linux内核<code>vmlinuz</code>，注意这时候已经和<code>pxelinux.0</code>已经没有关系了，那这时候对于这个内核 Linux 小的内核<code>vmlinuz</code>，<code>vmlinuz</code>它的 IP 地址怎么来的？我说还是通过 DHCP 来租用，好这时候, Linux 内核<code>vmlinuz</code>,再去会发 1个 DHCP 的4 个广播包，来租用 IP 地址</p>
+<p>好有 IP 了以后，那我们下面你的 Linux 安装的仓库是在哪里？好，这个安装仓库就是 inst.repo 仓库，我这就放到我 <code>192.168.129 </code>这个机器上</p>
+<p>就是我前面,我还就通过它，我放了我 <code>192.168.129 </code>这个机器上</p>
+<p>啊在这个机器的通过匿名来访问目录 <code>/pub下的CentOS7.3</code> 这个文件夹，当然实际上你要仔细注意一下的</p>
+<p>我们这个<code> pxelimu.menu.c32</code>菜单·和我们标准的安装光盘的这个<code>Anaconda TUI</code>那个菜单，实际上语法是一样的，比如说我希望说有一些特殊的选卡，我可能支持不很不是很好，那我使用标准的最基本的<code>VGA</code>的驱动，那你可以再加一个这样一个选项，对不对好</p>
+<p>如果你说我现在要想，对于这个 Linux，我要做一些应急性的一个救援的操作，那你可以再给这个内核参数里边里边一个参数，</p>
+<p>如果，我说我想通过本地硬盘来引导的话，可以选择它这个里面有一个交换，就是我将控制权不再是这个linux的内核了，我不再是 pxeLinux，而是交给我本地的，比如说 <code>Windows</code> 啊等等这个操作来引导的时候，他会有这样的有这样的一些<code>localboot</code>的等等这种写法</p>
+<h2 id="菜单menuc32methoddevfsnomount-与-vnc">菜单menu.c32：method=、devfs=nomount 与 VNC
+</h2><p>好，这是一个我们现在的 pxelinux.0的一个配置文件</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
+</span><span class="lnt"> 2
+</span><span class="lnt"> 3
+</span><span class="lnt"> 4
+</span><span class="lnt"> 5
+</span><span class="lnt"> 6
+</span><span class="lnt"> 7
+</span><span class="lnt"> 8
+</span><span class="lnt"> 9
+</span><span class="lnt">10
+</span><span class="lnt">11
+</span><span class="lnt">12
+</span><span class="lnt">13
+</span><span class="lnt">14
+</span><span class="lnt">15
+</span><span class="lnt">16
+</span><span class="lnt">17
+</span><span class="lnt">18
+</span><span class="lnt">19
+</span><span class="lnt">20
+</span><span class="lnt">21
+</span><span class="lnt">22
+</span><span class="lnt">23
+</span><span class="lnt">24
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl">default menu.c32
+</span></span><span class="line"><span class="cl">prompt 0
+</span></span><span class="line"><span class="cl">timeout 300
+</span></span><span class="line"><span class="cl">ONTIMEOUT local
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="sb">`menu title`</span> ########## PXE Boot Menu ##########
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">label 1
+</span></span><span class="line"><span class="cl">menu label ^1) Install CentOS 7.3 x64 with Local Repo
+</span></span><span class="line"><span class="cl">kernel centos7.3/vmlinuz
+</span></span><span class="line"><span class="cl">append initrd=centos7.3/<span class="sb">`initrd.img`</span> method=ftp://192.168.1.29/pub/centos7.3 devfs=nomount
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">label 2
+</span></span><span class="line"><span class="cl">menu label ^2) Install CentOS 7 x64 with http://mirror.centos.org Repo
+</span></span><span class="line"><span class="cl">kernel centos7.3/vmlinuz
+</span></span><span class="line"><span class="cl">append initrd=centos7.3/<span class="sb">`initrd.img`</span> method=http://mirror.centos.org/centos/7/os/x86_64/ devfs=nomount ip=dhcp
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">label 3
+</span></span><span class="line"><span class="cl">menu label ^3) Install CentOS 7 x64 with Local Repo using VNC
+</span></span><span class="line"><span class="cl">kernel centos7.3/vmlinuz
+</span></span><span class="line"><span class="cl">append initrd=centos7.3/<span class="sb">`initrd.img`</span> method=ftp://192.168.1.29/pub/centos7.3 devfs=nomount inst.vnc inst.vncpassword=password
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">label 4
+</span></span><span class="line"><span class="cl">menu label ^4) Boot from local drive
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>•	<code>method= </code>是旧参数，现代使用<code> inst.repo=</code>；RHEL 8/9 文档不再使用 <code>method=</code>。
+•	<code>devfs=nomount </code>是极旧的参数，现代不需要；照抄可能被忽略或产生警告。
+•	<code>inst.vnc inst.vncpassword=password</code> 是 <code>VNC </code>安装；<code>password</code> 是弱密码，真实环境要换强密码或改用其他远程安装方式。
+•	<code>method=http://mirror.centos.org/... </code>依赖外网镜像；教室离线环境应指向本地 <code>ftp://192.168.1.29/pub/centos7.3</code>。
+•	旧版 label 4 只有<code> menu label</code>，没有 localboot 行；如果选它可能无法启动本地盘。新版 <code>label local </code>补上了。
+•	旧版没有 <code>inst.ks</code>，也没有 inst.repo；它属于“老式 PXE 安装”的写法。实验正文的新版则用 <code>inst.repo</code>。</p>
+<p>菜单配置的核心是：<code>default menu.c32</code> 加菜单模块；<code>prompt 0、timeout、ONTIMEOUT </code>控制交互；label/menu label/<code>menu default</code> 定义条目；kernel/append 指定内核和启动参数；<code>localboot </code>负责本地启动。旧版的<code> method=</code> 和 <code>devfs=nomount </code>只用于历史对照。</p>
+<h3 id="method是什么"><code>method</code>是什么
+</h3><p>在早期的时候，还有一些其他版本，我们来看一下。这里边，比如说大家会看到和之前的有一些参数，哈比如说<code>method</code>的是什么什么什么？</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl"><span class="sb">`method=`</span>ftp://192.168.1.29/pub/centos7.3
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>这个是我以前的一个实验，大家会可以看到唉我还可以除了本地的安装介质（<code>ftp://193.168.1.29/pub/centos7.3）</code>以外，我还可以通过 CentOS 的<code> mirror.centos.org</code>里边来进行安装</p>
+<h3 id="菜单menuc32不是-anacondaprompt-0-也不是禁用菜单">菜单<code>menu.c32</code>不是 <code>Anaconda``，prompt 0</code> 也不是禁用菜单
+</h3><h4 id="两个高频误解">两个高频误解
+</h4><div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl"><span class="k">1.</span> 蓝色界面是<span class="sb">` pxelinux`</span> 的 <span class="sb">`menu.c32`</span>，不是 <span class="sb">`Anaconda 的 TUI`</span>；<span class="sb">`Anaconda `</span>要等<span class="sb">`内核/initramfs `</span>起来后才出现。
+</span></span><span class="line"><span class="cl"><span class="k">2.</span> <span class="sb">`prompt 0 `</span>只是<span class="sb">`去掉`</span>最原始的 boot: 命令行提示，不会禁用菜单；<span class="sb">`prompt 1`</span> 才会显示 boot: 提示符。 
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>实验的 <code>menu.c32 </code>是<code>文本菜单</code>，主要用<code>键盘选择</code>；<code>vesamenu.c32</code> 可以做<code>图形化菜单/背景图</code>。不要把“图形菜单”和“Anaconda 图形安装界面”混为一谈。
+补充一个容易混淆的点：CentOS 安装光盘的 BIOS 引导菜单是 isolinux，和 <code>pxelinux</code> 同属 syslinux 家族<code>，使用同一套 </code>label/kernel/append <code>配置语法；所以在 BIOS 层面</code>说<code>“PXE 菜单和安装光盘菜单语法同源”</code>是成立的。但光盘的 UEFI 菜单是 GRUB，且无论 <code>pxelinux </code>还是<code>isolinux</code>都不是 <code>Anaconda TUI</code>。</p>
+<p>###<code> 多级菜单</code>与多系统引导</p>
+<p><code>PXE 菜单</code>不仅可以装<code> Linux</code>，还可以做多系统引导。实验提到：一级菜单可以选 <code>Linux、FreeBSD、Windows</code>；选了 Linux 后再进入二级菜单，选择 CentOS、RHEL、SUSE 等。</p>
+<p>这个里边详细的配置，建议大家还是看 pxelinux，也就准确来讲是应该叫 syslinux系统引导加载器的Man帮助，然后了解一些这种菜单的一些用途</p>
+<p>比如说你希望有多级菜单，先进来先选 Linux，还是选 FreeBSD，还是选择 <code>Windows</code>，然后进到 Linux 里面再出现二级菜单，你是装 CentOS 啊，红帽，然后SUSE啊等等，你可以自己再来选，
+`</p>
+<ol>
+<li>** FreeBSD**`：类 Unix 操作系统，不是 Linux，服务器、网关常用，支持 PXE 网络安装启动。</li>
+<li><code>** SUSE（发音 /ˈsuːzə/，苏泽）**</code>：SUSE Linux，知名企业版 Linux，SLES 是它的企业服务器版本，同样支持 PXE 批量部署。</li>
+<li><code>Windows</code>：PXE 引导 Windows 通常需要 Windows 部署工具/WinPE 启动镜像；它不走 Linux 的 pxelinux.cfg/default 语义，但可以由 PXE 网络启动后加载相应的引导镜像。</li>
+<li>实现方式：多级菜单通常由一级菜单选中后加载另一份<code> pxelinux</code> 配置，或由菜单模块/chain 模块切换到另一个引导程序；具体语法和模块支持随<code> syslinux 版本不同</code>，面试时说清“概念 + 分层配置”即可。</li>
+</ol>
+<p>PXE 可以<code>“一套服务器部署多种操作系统”</code>的原因是：菜单只是选择<code>不同的内核/引导器/安装源</code>；<code>真正装什么，由后续的 bootloader 和安装程序决定</code>。</p>
+<p>这个里边实际上有很多丰富多彩的配置，这样，pxe 的启动菜单都已经配置完了，我们还会有一些随后的收尾的操作，这里边就是你检查一下与 pxe 这个解决方案有关的一些服务组件，是否作为一个自动启动。</p>
+<p>另外它的中间的防火墙的一些配置，这个都是与pxe有关的组件，你要做一些后续的检查。</p>
+<h2 id="anaconda-gui-和-anaconda-tui-和-menuc32-区别">Anaconda GUI 和 Anaconda TUI 和 menu.c32 区别
+</h2><h3 id="1-vesamenuc32引导菜单内核还没启动">1. vesamenu.c32（引导菜单，内核还没启动）
+</h3><p>带背景图的 PXE/syslinux 引导选择界面，只是选启动项。
+<img src="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/menu32.png"
+	width="640"
+	height="480"
+	srcset="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/menu32_hu_541f59bf63de3cd1.png 480w, /p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/menu32_hu_d5dc9eae36e40ff4.png 1024w"
+	loading="lazy"
+	
+		alt=" menu32 "
+	
+	
+		class="gallery-image" 
+		data-flex-grow="133"
+		data-flex-basis="320px"
+	
+></p>
+<h3 id="2-anaconda-gui安装程序图形界面内核加载之后">2. Anaconda GUI（安装程序图形界面，内核加载之后）
+</h3><ul>
+<li>第一步：欢迎语言选择
+<img src="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/AnacondaGUI.png"
+	width="800"
+	height="600"
+	srcset="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/AnacondaGUI_hu_466279cb24426d75.png 480w, /p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/AnacondaGUI_hu_6ecbbd14f99c3f10.png 1024w"
+	loading="lazy"
+	
+		alt=" Anaconda GUI "
+	
+	
+		class="gallery-image" 
+		data-flex-grow="133"
+		data-flex-basis="320px"
+	
+></li>
+<li>核心主页面：<strong>安装摘要（Installation Summary）</strong>，就是大家说的 Anaconda 图形，时区、磁盘、软件源、网络都在这里配置：
+<img src="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/AnacondaGUI2.png"
+	width="750"
+	height="561"
+	srcset="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/AnacondaGUI2_hu_9b76a3234cce942d.png 480w, /p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/AnacondaGUI2_hu_567ec5a408231fca.png 1024w"
+	loading="lazy"
+	
+		alt=" Anaconda GUI "
+	
+	
+		class="gallery-image" 
+		data-flex-grow="133"
+		data-flex-basis="320px"
+	
+></li>
+</ul>
+<h3 id="3-anaconda-tui文本-curses-界面text-参数触发">3. Anaconda TUI（文本 curses 界面，<code>text</code> 参数触发）
+</h3><p>没有 X 图形，菜单是字符交互，服务器串口/无显卡常用：
+<img src="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/AnacondaTUI.png"
+	width="722"
+	height="402"
+	srcset="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/AnacondaTUI_hu_cb9b4c7e8c9fc193.png 480w, /p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/AnacondaTUI_hu_3e4e53b2e7cdb034.png 1024w"
+	loading="lazy"
+	
+		alt=" Anaconda GUI "
+	
+	
+		class="gallery-image" 
+		data-flex-grow="179"
+		data-flex-basis="431px"
+	
+></p>
+<h3 id="时序区分">时序区分
+</h3><ol>
+<li><code>vesamenu.c32</code> / <code>menu.c32</code> → 引导器阶段（syslinux）</li>
+<li>选中 → 加载 <code>vmlinuz + </code>initrd.img``，内核启动</li>
+<li>拉起 Anaconda → 出现上面的 GUI / TUI</li>
+</ol>
+<ul>
+<li>如果写 <code>inst.ks</code> 全自动，Anaconda 直接静默跑，不会弹出这个图形面板；</li>
+<li>光盘一开始那个黑底的 <code>Install CentOS7</code> 也是 syslinux（isolinux）引导菜单，<strong>不属于 Anaconda</strong>。</li>
+</ul>
+<h3 id="案例分析">案例分析
+</h3><p>在这章当中我们共同学习了以下内容，首先我们学习了 pxe的原理和应用场景，然后我们通过 pxe 部署了 center S7.3，给大家做了一个演示和实验</p>
+<p><img src="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E6%A1%88%E4%BE%8B.png"
+	width="802"
+	height="446"
+	srcset="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E6%A1%88%E4%BE%8B_hu_3ce06f09fbe36873.png 480w, /p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E6%A1%88%E4%BE%8B_hu_6bdfa06ccec9723d.png 1024w"
+	loading="lazy"
+	
+		alt=" 案例 "
+	
+	
+		class="gallery-image" 
+		data-flex-grow="179"
+		data-flex-basis="431px"
+	
+></p>
+<p>那具体测试，我们这个环境是到底是否成功？<code>我这个里边就不给大家做演示了</code>，我给大家说我是在 三个环境中  通过了测试，比如说我在一个台式机里边，我忘看型号了，反正是一个 I7 的一个台式机，然后<code>裸机来做这个部署是成功的</code>。</p>
+<p>在 <code>KVM</code>里边<code>创建了一个虚拟机</code>，是成功的。在VMware，注意啊是VMware vSphere威斯菲尔中，我创建了一个虚拟机，也成功了部署了 CentOS7.3，但是这里边有一个，但是啊就是在第四个场景里边，我用VMware work station vSphere 12，或者大家用的是VMware work也行，在 12 这个版本上安装CentOS7.3 的时候，就失败了，停到哪里？停到这里边：
+这个排错我想留给大家，希望大家排出来以后能够分享出来，然后给我留一下言，说一下你分享的地址，大家可以来想一下，我给大家提示一下，看看从哪个方向来做排查。</p>
+<h2 id="接力棒">接力棒
+</h2><p><code>我一个网卡上面</code>，<code>有 PXE的客户端</code>，<code>启动了以后</code>，他先去<code>DHCP得到 IP 地址</code>对不对？然后再向<code> tftp 服务器</code>去<code>下载</code>一个叫 <code>pxelinux.0</code> 这个文件，然后再去读<code> default这个配置文件</code>，从 default 的配置文件里面，我们选择说我要装 CentOS7.3，这时候会下载，我们 Linux 内核的那个 Z 那个文件vmlinuz，然后再加载一个让ram disk那个镜像文件<code>initrd.img</code>，</p>
+<p>注意啊，这种控制权第一开始是在<code> pxe 的网卡芯片</code>上，对不对？然后下载这个文件了以后，控制权或者叫接力棒转给p<code>xelinux.0</code>文件了，对不对？然后又加载了 <code>Linux内核vmlinuz</code>了以后，那这个控制权又是在<code> Linux 内核vmlinuz</code>上来，所以说，你只要一加载完<code> Linux 内核vmlinuz</code>了以后，那和你前期的 <code>pxelinux.0 就没有什么太大关系了</code>，只不过你在<code>给内核参数里边</code>，你所<code>指定的这些参数里边会有差异</code>。所以说大家在排错的时候，要从这个思路上来走</p>
+<h3 id="排查步骤">排查步骤
+</h3><h3 id="先区分产品vsphere-与-workstation">先区分产品：vSphere 与 <code>Workstation</code>
+</h3><p>实验口述中把“VMware Workstation 12”和“VMware vSphere”混在一起了。两者不是同一个产品：
+•	VMware vSphere：企业服务器虚拟化平台，核心是 ESXi（裸机 Hypervisor）+ vCenter Server（集中管理），实验测试中它成功了。
+•	<code>VMware Workstation</code>：桌面虚拟化软件，用于在<code>个人电脑上跑虚拟机</code>；失败的是<code> Workstation 12</code>。
+•	<code>KVM</code>：<code>Linux 内核自带的开源虚拟化</code>；和 vSphere 一样都是企业/机房常见虚拟化方案，实验在 KVM 上也成功过。
+•	同样是“VMware”，虚拟网卡（E1000/VMXNET3）、磁盘控制器、固件类型和虚拟硬件版本可能完全不同；排错要针对具体产品版本。
+这个区分本身就是面试常问点：vSphere 是 ESXi + vCenter 的企业平台；Workstation 是桌面级虚拟化软件。</p>
+<h3 id="如何定位这个-dracut-报错">如何定位这个 dracut 报错
+</h3><p><code>dracut-initqueue timeout</code> 表示内核已经启动、initramfs 正在运行，但它没有在预期时间内找到需要的安装源/根设备；<code>/dev/root does not exist </code>进一步说明 initramfs 阶段的根设备没有解析出来。看到这两行，首先可以判断：<code>不是 PXE 网卡阶段的问题，而是内核/initramfs 之后的问题</code>。
+可能的原因很多，不能只凭一张截图下结论。可以从下面几个方向排查：
+•	内核与 initrd 不匹配 / 路径不对：确认 kernel 与 initrd= 指向同一个 CentOS 7.3 版本，文件名、目录、大小写都正确；没有把 <code>initrd.img</code> 写错/截断。
+•	安装源 inst.repo 不可达：检查 FTP 服务、防火墙、IP 路由；在客户端 initramfs 里能否 ping 192.168.1.29、访问 ftp://&hellip;/pub/centos7.3。
+•	虚拟机硬件/驱动：VMware Workstation 12 的虚拟磁盘控制器（LSI Logic、BusLogic、SATA、NVMe）或虚拟网卡类型（E1000、VMXNET3）可能不在 initrd 的驱动集合中；换控制器/网卡类型测试。
+•	VM 的启动顺序/ISO：确认不是从错误的 ISO/旧内核启动；确认虚拟机的 CD/ISO 没有干扰。
+•	旧菜单参数：如果使用的是旧版 method=/devfs=nomount 菜单，确认换成 inst.repo=；method= 在较新的安装器中可能被忽略。
+•	Kickstart/root 设备：如果已经安装了系统，首次重启出现 /dev/root does not exist，则要检查分区/LVM/initrd 生成，不是 PXE 的问题。实验截图上下文是“安装时失败”，优先按安装源/驱动/内核参数查。</p>
+<p><img src="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E9%85%8D%E7%BD%AEPXE%E6%9C%8D%E5%8A%A1%E5%99%A8.png"
+	width="832"
+	height="412"
+	srcset="/p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E9%85%8D%E7%BD%AEPXE%E6%9C%8D%E5%8A%A1%E5%99%A8_hu_acc7b8e9cf1b05ee.png 480w, /p/pxe-%E9%83%A8%E7%BD%B2%E5%8E%9F%E7%90%86%E4%B8%8E%E5%AE%9E%E6%88%98/%E9%85%8D%E7%BD%AEPXE%E6%9C%8D%E5%8A%A1%E5%99%A8_hu_e14d2bc2099569f9.png 1024w"
+	loading="lazy"
+	
+		alt=" 配置 PXE 菜单：default menu.c32、prompt 0、timeout 300、ONTIMEOUT local 及示例菜单 "
+	
+	
+		class="gallery-image" 
+		data-flex-grow="201"
+		data-flex-basis="484px"
+	
+></p>
+<p>菜单配置和失败案例的关系是：如果测试时用的是旧版 method= 菜单，建议改用 inst.repo=；如果是新版菜单仍失败，再重点查 VM 硬件和 initrd。核心就是沿着“PXE → 内核 → initramfs → 安装源”的控制权接力分段定位。</p>
+<h3 id="常见错误速查">常见错误速查
+</h3><div class="table-wrapper"><table>
+	<thead>
+			<tr>
+					<th>现象</th>
+					<th>可能原因</th>
+					<th>排查动作</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>客户端拿不到 IP</td>
+					<td>DHCP 未启动/地址池耗尽/有第二个 DHCP</td>
+					<td><code>ss -lunp 'sport = :67'</code>；抓包；检查地址池和网段</td>
+			</tr>
+			<tr>
+					<td>拿到 IP 但 PXE-E53/No boot filename</td>
+					<td>066/067 或 next-server/filename 未下发；class 未命中</td>
+					<td>检查 Windows 066/067、ISC next-server/filename、dnsmasq dhcp-boot</td>
+			</tr>
+			<tr>
+					<td>PXE-E32 TFTP timeout</td>
+					<td>TFTP 未监听/防火墙 69/udp/服务器地址错</td>
+					<td><code>ss -lunp 'sport = :69'</code>；<code>systemctl status tftp</code>；检查 69/udp</td>
+			</tr>
+			<tr>
+					<td>TFTP file not found</td>
+					<td>文件不在根目录/文件名大小写/子目录路径错</td>
+					<td><code>ls -l /var/lib/tftpboot</code>；检查 pxelinux.0、pxelinux.cfg/default</td>
+			</tr>
+			<tr>
+					<td>pxelinux 找不到配置</td>
+					<td>pxelinux.cfg 目录名/default 文件名错</td>
+					<td>目录必须是 pxelinux.cfg；文件名为 default</td>
+			</tr>
+			<tr>
+					<td>菜单模块不显示</td>
+					<td>menu.c32 未复制或 default 里 menu.c32 写错</td>
+					<td>复制 menu.c32；检查第一行</td>
+			</tr>
+			<tr>
+					<td>下载内核/initrd 失败</td>
+					<td>路径错/文件缺失/文件名大小写/pxelinux 菜单路径不对</td>
+					<td>检查 kernel/append initrd= 与 TFTP 目录</td>
+			</tr>
+			<tr>
+					<td>内核启动后 dracut timeout</td>
+					<td>安装源不可达、initrd/内核不匹配、驱动缺失</td>
+					<td>检查 inst.repo、网络、initrd 版本、VM 硬件/驱动</td>
+			</tr>
+			<tr>
+					<td>找不到 Kickstart</td>
+					<td>菜单未传入 ks/URL 错/HTTP 不可达</td>
+					<td>检查 <code>inst.ks=</code>、Web 服务、权限、URL</td>
+			</tr>
+			<tr>
+					<td>FTP 浏览器能访问，安装器不能</td>
+					<td>FTP 数据端口/防火墙/被动模式/认证</td>
+					<td>检查 21/tcp 和数据端口；优先改用 HTTP</td>
+			</tr>
+			<tr>
+					<td>安装后不能启动</td>
+					<td>bootloader/分区/引导顺序问题</td>
+					<td>检查 Kickstart 是否包含 bootloader/分区；UEFI/BIOS 引导项</td>
+			</tr>
+	</tbody>
+</table></div>
+<h3 id="日志与诊断入口">日志与诊断入口
+</h3><p>•	服务端：DHCP 日志/租约、systemctl status tftp/dhcpd/vsftpd/httpd、journalctl。
+•	客户端 PXE 阶段：屏幕上的 PXE-E32/E53、TFTP 错误；DHCP 抓包。
+•	客户端内核阶段：dracut 日志、rdsosreport.txt、emergency shell；可以 journalctl -b 或查看控制台。
+•	Anaconda 阶段：/tmp/anaconda.log、/tmp/packaging.log、/tmp/ks-script*.log；按 Ctrl+Alt+F2 切 shell。
+•	安装后：/root/anaconda-ks.cfg、/root/ks-post.log、journalctl、dmesg.</p>
+<p>排错的关键不是背命令，而是按控制权接力定位：
+PXE 固件 → DHCP → TFTP → pxelinux → 内核/initramfs → 安装源 → Anaconda。
+实验的 VMware Workstation 12 失败属于“内核/initramfs 阶段找不到根/安装源”的范畴，应优先查内核/initrd/硬件驱动/安装源，而不是继续调 TFTP。</p>
+<h2 id="知识闭环">知识闭环
+</h2><div class="table-wrapper"><table>
+	<thead>
+			<tr>
+					<th>模块</th>
+					<th>你应该能回答的问题</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>PXE 概述</td>
+					<td>PXE 是什么？为什么需要？和裸金属/Ironic 什么关系？</td>
+			</tr>
+			<tr>
+					<td>PXE 原理</td>
+					<td>DHCP 给什么？TFTP 下载什么？pxelinux 如何找配置？控制权什么时候交给内核？为什么有两次 DHCP？</td>
+			</tr>
+			<tr>
+					<td>实验部署</td>
+					<td>Windows/ISC/dnsmasq 怎么配置 66/67？syslinux 提供哪些文件？FTP/TFTP 怎么放？菜单怎么写？</td>
+			</tr>
+			<tr>
+					<td>排错</td>
+					<td>拿到 IP 但拿不到文件查哪里？dracut timeout 查哪里？旧版 <code>method=</code> 和新版 <code>inst.repo</code> 有什么区别？</td>
+			</tr>
+	</tbody>
+</table></div>
+<p>要不要我把这几道题的面试版简答一并整理出来？</p>
+<h3 id="学习检查单">学习检查单
+</h3><p>•	能不看资料画出 PXE 启动链路，并指出每一步用什么协议。
+•	能说明 next-server/filename、option 66/67、option 93 的区别和联系。
+•	能写出一个 BIOS 环境的 pxelinux.cfg/default，并解释 prompt/timeout/ONTIMEOUT。
+•	能解释为什么 pxelinux 菜单不是 Anaconda，为什么会有两次 DHCP。
+•	能说明 ks= 与 inst.ks=、method= 与 inst.repo= 的版本差异。
+•	能搭建 DHCP、TFTP、FTP、菜单，并知道在 pxelinux.cfg/default 里改哪个参数。
+•	能根据 dracut-initqueue timeout 判断应查内核/initrd/安装源/硬件驱动。
+•	能区分 BIOS 与 UEFI 的引导文件，以及 UEFI 下 shim/GRUB/Secure Boot 的关系。
+•	能说出 mtools 是什么、为什么不是 PXE 必需组件。
+•	能注意实验与生产的区别：CentOS 7.3、明文密码、关闭防火墙/SELinux 都只是实验环境。</p>
+<h3 id="下一步学什么">下一步学什么
+</h3><p>•	RHEL 8/9 + UEFI 双固件：把 BIOS 的 pxelinux 菜单迁移到 UEFI 的 shim/GRUB；加上 option 93、Secure Boot、tftp.socket、inst.ks/inst.repo。可结合配套的《PXE-Kickstart批量部署修订版.docx》。
+•	HTTP Boot / iPXE：比传统 TFTP 更适合大文件/复杂网络；理解 UEFI HTTP Boot 与 PXE 的区别。
+•	Ironic / Metal3 / Foreman / Satellite：把单台 PXE 服务器扩展为裸金属/大批量装机平台；学习电源管理（IPMI/Redfish）、硬件发现、租约、镜像管理。
+•	Kickstart 进阶：%pre/%post、自定义分区、软件源、订阅/注册、密码策略、日志和验收。</p>
+<h2 id="两份配置的原文">两份配置的原文
+</h2><h3 id="kickstarttxt-原文">kickstart.txt 原文
+</h3><p>原文里的两个高风险点
+rootpw 123456 是明文弱密码；firstboot &ndash;enable、firewall &ndash;disable、selinux &ndash;disable 都是实验简化。另外，原文没有有效的 bootloader/autopart，clearpart &ndash;none 也不会自动分区，所以它不是一份可直接全自动安装的完整 ks。</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
+</span><span class="lnt"> 2
+</span><span class="lnt"> 3
+</span><span class="lnt"> 4
+</span><span class="lnt"> 5
+</span><span class="lnt"> 6
+</span><span class="lnt"> 7
+</span><span class="lnt"> 8
+</span><span class="lnt"> 9
+</span><span class="lnt">10
+</span><span class="lnt">11
+</span><span class="lnt">12
+</span><span class="lnt">13
+</span><span class="lnt">14
+</span><span class="lnt">15
+</span><span class="lnt">16
+</span><span class="lnt">17
+</span><span class="lnt">18
+</span><span class="lnt">19
+</span><span class="lnt">20
+</span><span class="lnt">21
+</span><span class="lnt">22
+</span><span class="lnt">23
+</span><span class="lnt">24
+</span><span class="lnt">25
+</span><span class="lnt">26
+</span><span class="lnt">27
+</span><span class="lnt">28
+</span><span class="lnt">29
+</span><span class="lnt">30
+</span><span class="lnt">31
+</span><span class="lnt">32
+</span><span class="lnt">33
+</span><span class="lnt">34
+</span><span class="lnt">35
+</span><span class="lnt">36
+</span><span class="lnt">37
+</span><span class="lnt">38
+</span><span class="lnt">39
+</span><span class="lnt">40
+</span><span class="lnt">41
+</span><span class="lnt">42
+</span><span class="lnt">43
+</span><span class="lnt">44
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="gh"># CentOS 7 64bit 用于生产环境的最小安装 14:57 2014/8/8
+</span></span></span><span class="line"><span class="cl"><span class="gh"># 17:44 2016/4/15 使用的是virtio的磁盘驱动，如果不是，需要将vda修改为sda
+</span></span></span><span class="line"><span class="cl"><span class="gh"># System authorization information
+</span></span></span><span class="line"><span class="cl">auth --enableshadow --passalgo=sha512
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="gh"># Use CDROM installation media
+</span></span></span><span class="line"><span class="cl"><span class="gh">#cdrom
+</span></span></span><span class="line"><span class="cl">text
+</span></span><span class="line"><span class="cl"><span class="gh"># Run the Setup Agent on first boot
+</span></span></span><span class="line"><span class="cl">firstboot --enable
+</span></span><span class="line"><span class="cl">ignoredisk --only-use=sda
+</span></span><span class="line"><span class="cl"><span class="gh"># Keyboard layouts
+</span></span></span><span class="line"><span class="cl">keyboard --vckeymap=us --xlayouts=&#39;us&#39;
+</span></span><span class="line"><span class="cl"><span class="gh"># System language
+</span></span></span><span class="line"><span class="cl">lang en_US.UTF-8
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="gh"># Network information
+</span></span></span><span class="line"><span class="cl"><span class="gh"># Network information
+</span></span></span><span class="line"><span class="cl"><span class="gh">#network  --bootproto=dhcp --device=eno16777728 --onboot=no --ipv6=auto
+</span></span></span><span class="line"><span class="cl"><span class="gh">#network --onboot yes --device eno16777728 --bootproto dhcp --noipv6 
+</span></span></span><span class="line"><span class="cl">network --onboot yes --bootproto dhcp --noipv6 
+</span></span><span class="line"><span class="cl">network  --hostname=localhost.localdomain
+</span></span><span class="line"><span class="cl"><span class="gh"># Root password
+</span></span></span><span class="line"><span class="cl">rootpw 123456
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">firewall --disable 
+</span></span><span class="line"><span class="cl">selinux --disable 
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="gh"># System timezone
+</span></span></span><span class="line"><span class="cl">timezone --utc Asia/Shanghai 
+</span></span><span class="line"><span class="cl"><span class="gh"># System bootloader configuration
+</span></span></span><span class="line"><span class="cl"><span class="gh">#bootloader --location=mbr --boot-drive=vda
+</span></span></span><span class="line"><span class="cl"><span class="gh">#bootloader --location=mbr --boot-drive=sda
+</span></span></span><span class="line"><span class="cl"><span class="gh">#autopart --type=lvm
+</span></span></span><span class="line"><span class="cl"><span class="gh"># Partition clearing information
+</span></span></span><span class="line"><span class="cl">clearpart --none --initlabel
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">reboot
+</span></span><span class="line"><span class="cl">%packages
+</span></span><span class="line"><span class="cl"><span class="ni">@core</span>
+</span></span><span class="line"><span class="cl"><span class="ni">@base</span>
+</span></span><span class="line"><span class="cl">net-tools
+</span></span><span class="line"><span class="cl">%end
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>原文的 network 命令行被注释了一部分；
+实际生效的是 network &ndash;onboot yes &ndash;bootproto dhcp &ndash;noipv6 和
+network &ndash;hostname=localhost.localdomain。
+timezone &ndash;utc 是 CentOS 7 的旧写法，可保留。</p>
+<h3 id="pxe-defulttxt-原文">pxe-defult.txt 原文
+</h3><p>这个文件里“新版”和“旧版”两段配置，并且文件名 pxe-defult.txt 是拼写错误；
+实际部署时文件必须叫 pxelinux.cfg/default，并且只能保留其中一段。旧版使用 method=/devfs=nomount，新版使用 inst.repo=；</p>
+<p>新版:</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
+</span><span class="lnt"> 2
+</span><span class="lnt"> 3
+</span><span class="lnt"> 4
+</span><span class="lnt"> 5
+</span><span class="lnt"> 6
+</span><span class="lnt"> 7
+</span><span class="lnt"> 8
+</span><span class="lnt"> 9
+</span><span class="lnt">10
+</span><span class="lnt">11
+</span><span class="lnt">12
+</span><span class="lnt">13
+</span><span class="lnt">14
+</span><span class="lnt">15
+</span><span class="lnt">16
+</span><span class="lnt">17
+</span><span class="lnt">18
+</span><span class="lnt">19
+</span><span class="lnt">20
+</span><span class="lnt">21
+</span><span class="lnt">22
+</span><span class="lnt">23
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl">default menu.c32
+</span></span><span class="line"><span class="cl">prompt 0
+</span></span><span class="line"><span class="cl">timeout 300
+</span></span><span class="line"><span class="cl">ONTIMEOUT local
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="sb">`menu title`</span> ########## PXE Boot Menu ##########
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">label linux
+</span></span><span class="line"><span class="cl">  menu label ^Install system
+</span></span><span class="line"><span class="cl">  <span class="sb">`menu default`</span>
+</span></span><span class="line"><span class="cl">  kernel centos7.3/vmlinuz
+</span></span><span class="line"><span class="cl">  append initrd=centos7.3/<span class="sb">`initrd.img`</span> ip=dhcp inst.repo=ftp://192.168.1.29/pub/centos7.3
+</span></span><span class="line"><span class="cl">label vesa
+</span></span><span class="line"><span class="cl">  menu label Install system with ^basic video driver
+</span></span><span class="line"><span class="cl">  kernel centos7.3/vmlinuz
+</span></span><span class="line"><span class="cl">  append initrd=centos7.3/<span class="sb">`initrd.img`</span> ip=dhcp inst.xdriver=vesa nomodeset inst.repo=ftp://192.168.1.29/pub/centos7.3
+</span></span><span class="line"><span class="cl">label rescue
+</span></span><span class="line"><span class="cl">  menu label ^Rescue installed system
+</span></span><span class="line"><span class="cl">  kernel centos7.3/vmlinuz
+</span></span><span class="line"><span class="cl">  append initrd=centos7.3/<span class="sb">`initrd.img`</span> rescue
+</span></span><span class="line"><span class="cl">label local
+</span></span><span class="line"><span class="cl">  menu label Boot from ^local drive
+</span></span><span class="line"><span class="cl">  localboot 0xffff
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>旧版本的配置:</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
+</span><span class="lnt"> 2
+</span><span class="lnt"> 3
+</span><span class="lnt"> 4
+</span><span class="lnt"> 5
+</span><span class="lnt"> 6
+</span><span class="lnt"> 7
+</span><span class="lnt"> 8
+</span><span class="lnt"> 9
+</span><span class="lnt">10
+</span><span class="lnt">11
+</span><span class="lnt">12
+</span><span class="lnt">13
+</span><span class="lnt">14
+</span><span class="lnt">15
+</span><span class="lnt">16
+</span><span class="lnt">17
+</span><span class="lnt">18
+</span><span class="lnt">19
+</span><span class="lnt">20
+</span><span class="lnt">21
+</span><span class="lnt">22
+</span><span class="lnt">23
+</span><span class="lnt">24
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl">default menu.c32
+</span></span><span class="line"><span class="cl">prompt 0
+</span></span><span class="line"><span class="cl">timeout 300
+</span></span><span class="line"><span class="cl">ONTIMEOUT local
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="sb">`menu title`</span> ########## PXE Boot Menu ##########
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">label 1
+</span></span><span class="line"><span class="cl">menu label ^1) Install CentOS 7.3 x64 with Local Repo
+</span></span><span class="line"><span class="cl">kernel centos7.3/vmlinuz
+</span></span><span class="line"><span class="cl">append initrd=centos7.3/<span class="sb">`initrd.img`</span> method=ftp://192.168.1.29/pub/centos7.3 devfs=nomount
+</span></span><span class="line"><span class="cl"> 
+</span></span><span class="line"><span class="cl">label 2
+</span></span><span class="line"><span class="cl">menu label ^2) Install CentOS 7 x64 with http://mirror.centos.org Repo
+</span></span><span class="line"><span class="cl">kernel centos7.3/vmlinuz
+</span></span><span class="line"><span class="cl">append initrd=centos7.3/<span class="sb">`initrd.img`</span> method=http://mirror.centos.org/centos/7/os/x86_64/ devfs=nomount ip=dhcp
+</span></span><span class="line"><span class="cl"> 
+</span></span><span class="line"><span class="cl">label 3
+</span></span><span class="line"><span class="cl">menu label ^3) Install CentOS 7 x64 with Local Repo using VNC
+</span></span><span class="line"><span class="cl">kernel centos7.3/vmlinuz
+</span></span><span class="line"><span class="cl">append  initrd=centos7.3/<span class="sb">`initrd.img`</span> method=ftp://192.168.1.29/pub/centos7.3 devfs=nomount inst.vnc inst.vncpassword=password
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">label 4
+</span></span><span class="line"><span class="cl">menu label ^4) Boot from local drive
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>旧版最后 label 4 只有 menu label、没有 localboot 行；如果用它启动本地硬盘，可能无法正常返回本地系统。新版 label local + localboot 0xffff 是完整的。</p>
+<h3 id="修正版-pxe-defaultcentos-73-实验--修正版-centos-73-kickstart">修正版 pxe-default（CentOS 7.3 实验）&amp;  修正版 CentOS 7.3 Kickstart
+</h3><p>下面这份配置保留了实验菜单结构，做了三处关键修正：使用 inst.repo=；在 linux 条目加入 inst.ks=（如果只想交互安装，可以删掉这一段）；补全 label local 的 localboot。同样的内容另存为 pxe-default-centos7.3-corrected.cfg，改地址后复制为 /var/lib/tftpboot/pxelinux.cfg/default。</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
+</span><span class="lnt"> 2
+</span><span class="lnt"> 3
+</span><span class="lnt"> 4
+</span><span class="lnt"> 5
+</span><span class="lnt"> 6
+</span><span class="lnt"> 7
+</span><span class="lnt"> 8
+</span><span class="lnt"> 9
+</span><span class="lnt">10
+</span><span class="lnt">11
+</span><span class="lnt">12
+</span><span class="lnt">13
+</span><span class="lnt">14
+</span><span class="lnt">15
+</span><span class="lnt">16
+</span><span class="lnt">17
+</span><span class="lnt">18
+</span><span class="lnt">19
+</span><span class="lnt">20
+</span><span class="lnt">21
+</span><span class="lnt">22
+</span><span class="lnt">23
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl">default menu.c32
+</span></span><span class="line"><span class="cl">prompt 0
+</span></span><span class="line"><span class="cl">timeout 300
+</span></span><span class="line"><span class="cl">ONTIMEOUT local
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="sb">`menu title`</span> ########## PXE Boot Menu ##########
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">label linux
+</span></span><span class="line"><span class="cl">  menu label ^Install system
+</span></span><span class="line"><span class="cl">  <span class="sb">`menu default`</span>
+</span></span><span class="line"><span class="cl">  kernel centos7.3/vmlinuz
+</span></span><span class="line"><span class="cl">  append initrd=centos7.3/<span class="sb">`initrd.img`</span> ip=dhcp inst.repo=ftp://192.168.1.29/pub/centos7.3 inst.ks=http://192.168.1.11/2.txt
+</span></span><span class="line"><span class="cl">label vesa
+</span></span><span class="line"><span class="cl">  menu label Install system with ^basic video driver
+</span></span><span class="line"><span class="cl">  kernel centos7.3/vmlinuz
+</span></span><span class="line"><span class="cl">  append initrd=centos7.3/<span class="sb">`initrd.img`</span> ip=dhcp inst.xdriver=vesa nomodeset inst.repo=ftp://192.168.1.29/pub/centos7.3
+</span></span><span class="line"><span class="cl">label rescue
+</span></span><span class="line"><span class="cl">  menu label ^Rescue installed system
+</span></span><span class="line"><span class="cl">  kernel centos7.3/vmlinuz
+</span></span><span class="line"><span class="cl">  append initrd=centos7.3/<span class="sb">`initrd.img`</span> rescue
+</span></span><span class="line"><span class="cl">label local
+</span></span><span class="line"><span class="cl">  menu label Boot from ^local drive
+</span></span><span class="line"><span class="cl">  localboot 0xffff
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>如果暂时不想启用 Kickstart，把 inst.ks=http://192.168.1.11/2.txt 删除，或先修正 ks 文件。菜单里的 inst.repo 地址必须能从客户端访问。</p>
+<p>这份 ks 在原文基础上补充了 bootloader、autopart、url、firstboot &ndash;disable，清除了明文密码；演示 root 密码为 PxeCourse@2026（哈希已写入）。它只用于课堂实验，生产请替换密码、保持 SELinux/firewalld，并去掉 &ndash;disabled。同样的内容另存为 ks-centos7.3-corrected.cfg，放到 Web 根目录并确认 URL 可达。</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
+</span><span class="lnt"> 2
+</span><span class="lnt"> 3
+</span><span class="lnt"> 4
+</span><span class="lnt"> 5
+</span><span class="lnt"> 6
+</span><span class="lnt"> 7
+</span><span class="lnt"> 8
+</span><span class="lnt"> 9
+</span><span class="lnt">10
+</span><span class="lnt">11
+</span><span class="lnt">12
+</span><span class="lnt">13
+</span><span class="lnt">14
+</span><span class="lnt">15
+</span><span class="lnt">16
+</span><span class="lnt">17
+</span><span class="lnt">18
+</span><span class="lnt">19
+</span><span class="lnt">20
+</span><span class="lnt">21
+</span><span class="lnt">22
+</span><span class="lnt">23
+</span><span class="lnt">24
+</span><span class="lnt">25
+</span><span class="lnt">26
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-markdown" data-lang="markdown"><span class="line"><span class="cl">CentOS 7.3 x86_64 lab Kickstart (corrected)
+</span></span><span class="line"><span class="cl">Demo root password: PxeCourse<span class="ni">@2026</span>; production replace the hash and password.
+</span></span><span class="line"><span class="cl">auth --enableshadow --passalgo=sha512
+</span></span><span class="line"><span class="cl">text
+</span></span><span class="line"><span class="cl">firstboot --disable
+</span></span><span class="line"><span class="cl">ignoredisk --only-use=sda
+</span></span><span class="line"><span class="cl">clearpart --all --initlabel --drives=sda
+</span></span><span class="line"><span class="cl">autopart --type=lvm
+</span></span><span class="line"><span class="cl">bootloader --location=mbr --boot-drive=sda
+</span></span><span class="line"><span class="cl">url --url=&#34;ftp://192.168.1.29/pub/centos7.3&#34;
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">keyboard --vckeymap=us --xlayouts=&#39;us&#39;
+</span></span><span class="line"><span class="cl">lang en_US.UTF-8
+</span></span><span class="line"><span class="cl">network --bootproto=dhcp --activate --noipv6 --hostname=localhost.localdomain
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">rootpw --iscrypted $6$pXeCourse2026AB$XfP7msrqMIHSXaxGQ51jQm3mh2MG9UDyI/8YTg8X73yDSsR24wluUf3y9NtgIl0Degk.yFKM0kOLQw3rFdy0K/
+</span></span><span class="line"><span class="cl">firewall --disabled
+</span></span><span class="line"><span class="cl">selinux --disabled
+</span></span><span class="line"><span class="cl">timezone --utc Asia/Shanghai
+</span></span><span class="line"><span class="cl">reboot
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">%packages
+</span></span><span class="line"><span class="cl"><span class="ni">@core</span>
+</span></span><span class="line"><span class="cl"><span class="ni">@base</span>
+</span></span><span class="line"><span class="cl">net-tools
+</span></span><span class="line"><span class="cl">%end
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>演示密码
+修正版中的 root 密码是 PxeCourse@2026，哈希为 $6$pXeCourse2026AB$&hellip;；生产环境请重新生成。Kickstart 中的 firewall &ndash;disabled 和 selinux &ndash;disabled 是为了复现课堂环境，不是安全建议。本次整理没有条件在真实 CentOS 7.3 上做端到端安装验证；使用前请先用 ksvalidator 或实验环境验证。</p>
+<div class="table-wrapper"><table>
+	<thead>
+			<tr>
+					<th>新/旧写法</th>
+					<th>修正</th>
+					<th>原因</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>rootpw 123456</code></td>
+					<td><code>rootpw --iscrypted $6$...</code></td>
+					<td>避免明文弱密码</td>
+			</tr>
+			<tr>
+					<td>缺少 bootloader/autopart</td>
+					<td>补 <code>bootloader --location=mbr --boot-drive=sda</code>、<code>autopart --type=lvm</code></td>
+					<td>Kickstart 完整安装需要引导器和分区方案</td>
+			</tr>
+			<tr>
+					<td><code>clearpart --none</code></td>
+					<td><code>clearpart --all --initlabel --drives=sda</code></td>
+					<td>配合 autopart 清理目标磁盘；注意是破坏性操作</td>
+			</tr>
+			<tr>
+					<td><code>firstboot --enable</code></td>
+					<td><code>firstboot --disable</code></td>
+					<td>避免首次启动进入 Initial Setup</td>
+			</tr>
+			<tr>
+					<td><code>method=</code>（旧菜单）</td>
+					<td><code>inst.repo=</code></td>
+					<td>现代安装源参数；RHEL 8/9 不使用 method</td>
+			</tr>
+			<tr>
+					<td><code>ks=</code>（旧别名）</td>
+					<td><code>inst.ks=</code></td>
+					<td>现代更明确的 Kickstart 参数</td>
+			</tr>
+			<tr>
+					<td><code>pxe-default.txt</code></td>
+					<td><code>pxelinux.cfg/default</code></td>
+					<td>文件名必须准确</td>
+			</tr>
+			<tr>
+					<td><code>devfs=nomount</code></td>
+					<td>删除</td>
+					<td>极旧参数，现代不需要</td>
+			</tr>
+			<tr>
+					<td><code>firewall/selinux --disable</code></td>
+					<td>生产改为启用并放行端口</td>
+					<td>课堂简化不应照搬</td>
+			</tr>
+			<tr>
+					<td><code>inst.vncpassword=password</code></td>
+					<td>强密码或改用其他远程方式</td>
+					<td>弱密码风险</td>
+			</tr>
+	</tbody>
+</table></div>
+<h3 id="命令速查与故障定位">命令速查与故障定位
+</h3><p>第一张表</p>
+<div class="table-wrapper"><table>
+	<thead>
+			<tr>
+					<th>目的</th>
+					<th>命令</th>
+					<th>说明</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>查看系统</td>
+					<td><code>cat /etc/centos-release; uname -m</code></td>
+					<td>确认 CentOS 7.3 / x86_64</td>
+			</tr>
+			<tr>
+					<td>安装 syslinux</td>
+					<td><code>yum -y install syslinux</code></td>
+					<td>得到 pxelinux.0/menu.c32 等</td>
+			</tr>
+			<tr>
+					<td>查看 syslinux</td>
+					<td><code>rpm -qi syslinux; rpm -ql syslinux</code></td>
+					<td>包信息与文件清单</td>
+			</tr>
+			<tr>
+					<td>查看 tftp-server</td>
+					<td><code>rpm -qi tftp-server; rpm -ql tftp-server; rpm -qc tftp-server</code></td>
+					<td>服务、文件、配置</td>
+			</tr>
+			<tr>
+					<td>复制菜单模块</td>
+					<td><code>cp -r /usr/share/syslinux/* /var/lib/tftpboot/</code></td>
+					<td>课堂全量复制；现代可最小化</td>
+			</tr>
+			<tr>
+					<td>创建菜单目录</td>
+					<td><code>mkdir /var/lib/tftpboot/pxelinux.cfg</code></td>
+					<td>目录名必须准确</td>
+			</tr>
+			<tr>
+					<td>编辑菜单</td>
+					<td><code>vi /var/lib/tftpboot/pxelinux.cfg/default</code></td>
+					<td>default 是文件名</td>
+			</tr>
+			<tr>
+					<td>复制内核/initrd</td>
+					<td><code>mkdir /var/lib/tftpboot/centos7.3; cp /mnt/cdrom/images/pxeboot/{vmlinuz,</code>initrd.img<code>} /var/lib/tftpboot/centos7.3/</code></td>
+					<td>路径与菜单一致</td>
+			</tr>
+			<tr>
+					<td>启动 TFTP</td>
+					<td><code>systemctl start tftp; systemctl enable tftp</code></td>
+					<td>现代用 tftp.socket</td>
+			</tr>
+			<tr>
+					<td>启动 FTP</td>
+					<td><code>systemctl start vsftpd; systemctl enable vsftpd</code></td>
+					<td>安装树服务</td>
+			</tr>
+			<tr>
+					<td>防火墙</td>
+					<td><code>firewall-cmd --add-service=tftp --permanent; firewall-cmd --add-service=ftp --permanent; firewall-cmd --add-service=http --permanent; firewall-cmd --reload</code></td>
+					<td>按需放行</td>
+			</tr>
+	</tbody>
+</table></div>
+<div class="table-wrapper"><table>
+	<thead>
+			<tr>
+					<th>目的</th>
+					<th>命令</th>
+					<th>说明</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>DHCP 语法检查</td>
+					<td><code>dhcpd -t -cf /etc/dhcp/dhcpd.conf</code></td>
+					<td>ISC DHCP</td>
+			</tr>
+			<tr>
+					<td>Kickstart 检查</td>
+					<td><code>ksvalidator /var/www/html/2.txt</code></td>
+					<td>pykickstart 可用时</td>
+			</tr>
+			<tr>
+					<td>端口检查</td>
+					<td><code>ss -lunp 'sport = :67'; ss -lunp 'sport = :69'; ss -ltnp 'sport = :80'</code></td>
+					<td>DHCP/TFTP/HTTP</td>
+			</tr>
+			<tr>
+					<td>TFTP 实测</td>
+					<td><code>tftp 192.168.1.29 → get pxelinux.0</code></td>
+					<td>确认文件可下载</td>
+			</tr>
+			<tr>
+					<td>FTP 实测</td>
+					<td><code>curl ftp://192.168.1.29/pub/centos7.3/.treeinfo</code></td>
+					<td>确认安装树可访问</td>
+			</tr>
+			<tr>
+					<td>Web 实测</td>
+					<td><code>curl -I http://192.168.1.11/2.txt</code></td>
+					<td>确认 Kickstart 可访问</td>
+			</tr>
+			<tr>
+					<td>看日志</td>
+					<td><code>journalctl -u dhcpd -u tftp -u vsftpd -u httpd</code></td>
+					<td>服务端排错</td>
+			</tr>
+			<tr>
+					<td>客户端日志</td>
+					<td><code>/tmp/anaconda.log</code>、<code>/tmp/packaging.log</code>、<code>/tmp/ks-script*.log</code>、<code>rdsosreport.txt</code></td>
+					<td>安装阶段/内核阶段</td>
+			</tr>
+	</tbody>
+</table></div>
+<h3 id="pxe-相关术语表">PXE 相关术语表
+</h3><div class="table-wrapper"><table>
+	<thead>
+			<tr>
+					<th>术语</th>
+					<th>解释</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>PXE</td>
+					<td>Pre-boot Execution Environment，Intel 提出的预启动执行环境；通过网络引导计算机</td>
+			</tr>
+			<tr>
+					<td>PXE Client / Server</td>
+					<td>待启动的客户端 / 提供 DHCP、TFTP 等引导服务的服务器</td>
+			</tr>
+			<tr>
+					<td>DHCP</td>
+					<td>动态主机配置协议；给客户端 IP、掩码、网关、next-server、filename 等</td>
+			</tr>
+			<tr>
+					<td>DORA</td>
+					<td>DHCP Discover/Offer/Request/Ack 四步</td>
+			</tr>
+			<tr>
+					<td>Option 66 / 67</td>
+					<td>TFTP Server Name / Bootfile Name：传统 PXE 的引导参数</td>
+			</tr>
+			<tr>
+					<td>Option 93</td>
+					<td>Client System Architecture Type（RFC 4578）；UEFI/BIOS 区分</td>
+			</tr>
+			<tr>
+					<td>siaddr / next-server</td>
+					<td>BOOTP 头部 next-server 字段；TFTP/引导服务器地址</td>
+			</tr>
+			<tr>
+					<td>Proxy DHCP</td>
+					<td>一个 DHCP 只发 IP，另一个服务只发 PXE 引导参数（66/67）的模式</td>
+			</tr>
+			<tr>
+					<td>TFTP</td>
+					<td>Trivial File Transfer Protocol，UDP 69；简单、无认证，用于下载引导文件</td>
+			</tr>
+			<tr>
+					<td>pxelinux.0</td>
+					<td>SYSLINUX 的 PXE 网络引导器（BIOS）</td>
+			</tr>
+			<tr>
+					<td>pxelinux.cfg/default</td>
+					<td>PXELINUX 的默认配置文件；放在 TFTP 根的 pxelinux.cfg/ 目录</td>
+			</tr>
+			<tr>
+					<td>syslinux</td>
+					<td>引导加载器套件：syslinux/extlinux/pxelinux/isolinux</td>
+			</tr>
+			<tr>
+					<td>mtools</td>
+					<td>操作 FAT 文件系统的工具集（mdir/mcopy/mformat），不是 PXE 核心组件</td>
+			</tr>
+			<tr>
+					<td>menu.c32</td>
+					<td>SYSLINUX 的文本菜单模块</td>
+			</tr>
+			<tr>
+					<td>vesamenu.c32</td>
+					<td>SYSLINUX 的图形化菜单模块（可配背景图）</td>
+			</tr>
+			<tr>
+					<td>vmlinuz</td>
+					<td>压缩的 Linux 内核</td>
+			</tr>
+			<tr>
+					<td><code>initrd.img</code> / initramfs</td>
+					<td>启动用的临时内存根文件系统；CentOS 7 实际使用 initramfs</td>
+			</tr>
+			<tr>
+					<td>Anaconda</td>
+					<td>RHEL/CentOS 安装程序；不是 Python 的 Anaconda 发行版</td>
+			</tr>
+			<tr>
+					<td>Kickstart</td>
+					<td>无人值守安装的回答文件（ks.cfg）</td>
+			</tr>
+			<tr>
+					<td><code>ks=</code> / <code>inst.ks=</code></td>
+					<td>Kickstart 文件位置参数；inst.ks 是现代写法</td>
+			</tr>
+			<tr>
+					<td><code>method=</code> / <code>inst.repo=</code></td>
+					<td>安装源参数；inst.repo 是现代写法，method 是旧写法</td>
+			</tr>
+			<tr>
+					<td>Live OS</td>
+					<td>直接从网络/介质启动的临时操作系统，不安装到硬盘</td>
+			</tr>
+			<tr>
+					<td>Bare Metal</td>
+					<td>裸金属；直接运行操作系统的物理服务器，没有预装 Hypervisor</td>
+			</tr>
+			<tr>
+					<td>Ironic</td>
+					<td>OpenStack 裸金属服务；通过 IPMI/Redfish、PXE 等管理物理服务器</td>
+			</tr>
+			<tr>
+					<td>Metal3</td>
+					<td>Kubernetes 生态的裸金属管理方案，常复用 Ironic</td>
+			</tr>
+			<tr>
+					<td>UEFI / Secure Boot</td>
+					<td>新型固件接口 / 安全启动；UEFI 网络引导使用 shim+GRUB</td>
+			</tr>
+			<tr>
+					<td>HTTP Boot</td>
+					<td>UEFI 规范中通过 HTTP(S) 下载引导文件的机制，与 PXE/TFTP 不同</td>
+			</tr>
+	</tbody>
+</table></div>
+<h2 id="总论">总论
+</h2><p>PXE 是 Intel 的预启动执行环境：网卡固件先通过 DHCP 拿 IP 和 66/67 引导参数，再通过 TFTP 下载 pxelinux.0 或 UEFI 的 shim/GRUB；引导器读取 pxelinux.cfg/default（或 grub.cfg），下载 vmlinuz 和 <code>initrd.img</code>，把控制权交给内核；内核/Anaconda 再通过 FTP/HTTP 安装源和 Kickstart 完成安装。BIOS/UEFI 的引导器不同，传统 PXE 的选项 67 是相对 TFTP 路径；Ironic 等裸金属平台在此基础上用 IPMI/Redfish 做电源和生命周期管理。</p>
+</section>
+
+
+    <footer class="article-footer">
+    
+    <section class="article-tags">
+        
+            <a href="/tags/pxe/">PXE</a>
+        
+            <a href="/tags/%E5%86%85%E6%A0%B8/">内核</a>
+        
+            <a href="/tags/%E9%95%9C%E5%83%8F/">镜像</a>
+        
+    </section>
+
+
+    
+    <section class="article-copyright">
+        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-copyright" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <path d="M14.5 9a3.5 4 0 1 0 0 6" />
+</svg>
+
+
+
+        <span>Licensed under CC BY-NC-SA 4.0</span>
+    </section>
+    </footer>
+
+
+    
+        <link 
+                rel="stylesheet" 
+                href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI&#43;WdtXRGWt2kTvGFasHpSy3SV"crossorigin="anonymous"
+            ><script 
+                src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG&#43;vnGctmUb0ZY0l8"crossorigin="anonymous"
+                defer
+                >
+            </script><script 
+                src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"integrity="sha384-&#43;VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4&#43;/RRE05"crossorigin="anonymous"
+                defer
+                >
+            </script><script>
+    window.addEventListener("DOMContentLoaded", () => {
+        renderMathInElement(document.body, {
+            delimiters: [
+                { left: "$$", right: "$$", display: true },
+                { left: "$", right: "$", display: false },
+                { left: "\\(", right: "\\)", display: false },
+                { left: "\\[", right: "\\]", display: true }
+            ],
+            ignoredClasses: ["gist"]
+        });})
+</script>
+    
+</article>
+
+    
+
+    
+
+<aside class="related-content--wrapper">
+    <h2 class="section-title">相关文章</h2>
+    <div class="related-content">
+        <div class="flex article-list--tile">
+            
+                
+<article class="has-image">
+    <a href="/p/pxe-%E6%97%A0%E4%BA%BA%E5%80%BC%E5%AE%88%E6%89%B9%E9%87%8F%E9%83%A8%E7%BD%B2%E7%B3%BB%E7%BB%9F/">
+        
+        
+            <div class="article-image">
+                <img src="/p/pxe-%E6%97%A0%E4%BA%BA%E5%80%BC%E5%AE%88%E6%89%B9%E9%87%8F%E9%83%A8%E7%BD%B2%E7%B3%BB%E7%BB%9F/DHCP%E7%9A%84%E5%85%AD%E4%B8%AA%E4%B8%BB%E8%A6%81%E6%AD%A5%E9%AA%A4.4cfceea2141cb235dd604ed392598884_hu_cc6d61c5bd23a224.png" 
+                        width="250" 
+                        height="150" 
+                        loading="lazy"
+                        alt="Featured image of post PXE 无人值守批量部署系统"
+                        
+                        data-hash="md5-TPzuohQcsjXdYE7TklmIhA==">
+                
+            </div>
+        
+
+        <div class="article-details">
+            <h2 class="article-title">PXE 无人值守批量部署系统</h2>
+        </div>
+    </a>
+</article>
+
+            
+        </div>
+    </div>
+</aside>
+
+     
+    
+        
+    
+
+    <footer class="site-footer">
+    <section class="copyright">
+        &copy; 
+        
+            2020 - 
+        
+        2026 Jeffrey-刘俊丰
+    </section>
+    
+    <section class="powerby">
+        
+            希望这一个开始，将是永恒的初心 <br/>
+        使用 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> 构建 <br />
+        主题 <b><a href="https://github.com/CaiJimmy/hugo-theme-stack" target="_blank" rel="noopener" data-version="3.27.0">Stack</a></b> 由 <a href="https://jimmycai.com" target="_blank" rel="noopener">Jimmy</a> 设计
+    </section>
+</footer>
+
+
+    
+<div class="pswp" tabindex="-1" role="dialog" aria-hidden="true">
+
+    
+    <div class="pswp__bg"></div>
+
+    
+    <div class="pswp__scroll-wrap">
+
+        
+        <div class="pswp__container">
+            <div class="pswp__item"></div>
+            <div class="pswp__item"></div>
+            <div class="pswp__item"></div>
+        </div>
+
+        
+        <div class="pswp__ui pswp__ui--hidden">
+
+            <div class="pswp__top-bar">
+
+                
+
+                <div class="pswp__counter"></div>
+
+                <button class="pswp__button pswp__button--close" title="Close (Esc)"></button>
+
+                <button class="pswp__button pswp__button--share" title="Share"></button>
+
+                <button class="pswp__button pswp__button--fs" title="Toggle fullscreen"></button>
+
+                <button class="pswp__button pswp__button--zoom" title="Zoom in/out"></button>
+
+                
+                
+                <div class="pswp__preloader">
+                    <div class="pswp__preloader__icn">
+                        <div class="pswp__preloader__cut">
+                            <div class="pswp__preloader__donut"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pswp__share-modal pswp__share-modal--hidden pswp__single-tap">
+                <div class="pswp__share-tooltip"></div>
+            </div>
+
+            <button class="pswp__button pswp__button--arrow--left" title="Previous (arrow left)">
+            </button>
+
+            <button class="pswp__button pswp__button--arrow--right" title="Next (arrow right)">
+            </button>
+
+            <div class="pswp__caption">
+                <div class="pswp__caption__center"></div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div><script 
+                src="https://cdn.jsdelivr.net/npm/photoswipe@4.1.3/dist/photoswipe.min.js"integrity="sha256-ePwmChbbvXbsO02lbM3HoHbSHTHFAeChekF1xKJdleo="crossorigin="anonymous"
+                defer
+                >
+            </script><script 
+                src="https://cdn.jsdelivr.net/npm/photoswipe@4.1.3/dist/photoswipe-ui-default.min.js"integrity="sha256-UKkzOn/w1mBxRmLLGrSeyB4e1xbrp4xylgAWb3M42pU="crossorigin="anonymous"
+                defer
+                >
+            </script><link 
+                rel="stylesheet" 
+                href="https://cdn.jsdelivr.net/npm/photoswipe@4.1.3/dist/default-skin/default-skin.min.css"crossorigin="anonymous"
+            ><link 
+                rel="stylesheet" 
+                href="https://cdn.jsdelivr.net/npm/photoswipe@4.1.3/dist/photoswipe.min.css"crossorigin="anonymous"
+            >
+
+            </main>
+        </div>
+        <script 
+                src="https://cdn.jsdelivr.net/npm/node-vibrant@3.1.6/dist/vibrant.min.js"integrity="sha256-awcR2jno4kI5X0zL8ex0vi2z&#43;KMkF24hUW8WePSA9HM="crossorigin="anonymous"
+                
+                >
+            </script><script type="text/javascript" src="/ts/main.js" defer></script>
+<script>
+    (function () {
+        const customFont = document.createElement('link');
+        customFont.href = "https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&display=swap";
+
+        customFont.type = "text/css";
+        customFont.rel = "stylesheet";
+
+        document.head.appendChild(customFont);
+    }());
+</script>
+
+
+
+
+<script>
+
+const cssPath = "https://jeffrey-ljf.github.io/waifu/waifu.css"
+const tipsJsonPath = "https://jeffrey-ljf.github.io/waifu/waifu-tips.json"
+const live2d_path = "https://fastly.jsdelivr.net/gh/stevenjoezhang/live2d-widget@latest/";
+
+
+
+
+
+function loadExternalResource(url, type) {
+	return new Promise((resolve, reject) => {
+		let tag;
+
+		if (type === "css") {
+			tag = document.createElement("link");
+			tag.rel = "stylesheet";
+			tag.href = url;
+		}
+		else if (type === "js") {
+			tag = document.createElement("script");
+			tag.src = url;
+		}
+		if (tag) {
+			tag.onload = () => resolve(url);
+			tag.onerror = () => reject(url);
+			document.head.appendChild(tag);
+		}
+	});
+}
+
+
+if (screen.width >= 768) {
+	Promise.all([
+		loadExternalResource(cssPath, "css"),
+		loadExternalResource(live2d_path + "live2d.min.js", "js"),
+		loadExternalResource(live2d_path + "waifu-tips.js", "js")
+	]).then(() => {
+		
+		initWidget({
+			waifuPath: tipsJsonPath,
+                         
+			
+			cdnPath: "https://fastly.jsdelivr.net/gh/fghrsh/live2d_api/",
+			tools: ["hitokoto", "asteroids", "switch-model", "switch-texture", "photo", "info", "quit"]
+		});
+	});
+}
+
+console.log(`
+  く__,.ヘヽ.        /  ,ー､ 〉
+           ＼ ', !-─‐-i  /  /´
+           ／｀ｰ'       L/／｀ヽ､
+         /   ／,   /|   ,   ,       ',
+       ｲ   / /-‐/  ｉ  L_ ﾊ ヽ!   i
+        ﾚ ﾍ 7ｲ｀ﾄ   ﾚ'ｧ-ﾄ､!ハ|   |
+          !,/7 '0'     ´0iソ|    |
+          |.从"    _     ,,,, / |./    |
+          ﾚ'| i＞.､,,__  _,.イ /   .i   |
+            ﾚ'| | / k_７_/ﾚ'ヽ,  ﾊ.  |
+              | |/i 〈|/   i  ,.ﾍ |  i  |
+             .|/ /  ｉ：    ﾍ!    ＼  |
+              kヽ>､ﾊ    _,.ﾍ､    /､!
+              !'〈//｀Ｔ´', ＼ ｀'7'ｰr'
+              ﾚ'ヽL__|___i,___,ンﾚ|ノ
+                  ﾄ-,/  |___./
+                  'ｰ'    !_,.:
+`);
+</script>
+
+
+
+<div id="particles-js"></div>
+
+<script src=https://jeffrey-ljf.github.io/background/particles.min.js></script>
+<script>
+  particlesJS.load('particles-js', "https://jeffrey-ljf.github.io/background/particlesjs-config.json", function() {
+    console.log('particles.js loaded - callback');
+  });
+</script>
+
+<style>
+#particles-js {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;         
+  min-height: 100vh;    
+  z-index: -1;
+  pointer-events: none; 
+  overflow: hidden;     
+}
+ 
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+</style>
+	
+
+
+<script defer src="https://cn.vercount.one/js"></script>
+
+
+<script>
+    function showHideView() {
+        
+        let viewCounts = document.querySelectorAll("#viewCount");
+        if (viewCounts) {
+            
+            let article =  document.querySelector(".article-page");
+            if (!article) {
+                viewCounts.forEach(ele => {
+                    ele.style.display = 'none';
+                });
+            }
+        }
+    }
+    
+    showHideView();
+</script>
+
+
+
+    </body>
+</html>

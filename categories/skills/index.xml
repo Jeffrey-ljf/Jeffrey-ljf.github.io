@@ -1,0 +1,653 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+    <channel>
+        <title>Skills on Jeffrey-刘俊丰</title>
+        <link>https://jeffrey-ljf.github.io/categories/skills/</link>
+        <description>Recent content in Skills on Jeffrey-刘俊丰</description>
+        <generator>Hugo -- gohugo.io</generator>
+        <language>en-us</language>
+        <copyright>Jeffrey-刘俊丰</copyright>
+        <lastBuildDate>Fri, 18 Dec 2026 00:00:00 +0000</lastBuildDate><atom:link href="https://jeffrey-ljf.github.io/categories/skills/index.xml" rel="self" type="application/rss+xml" /><item>
+        <title>Agent Skills-2小时从会用到会造</title>
+        <link>https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/</link>
+        <pubDate>Fri, 18 Dec 2026 00:00:00 +0000</pubDate>
+        
+        <guid>https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/</guid>
+        <description>&lt;img src="https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E5%B0%81%E9%9D%A2.png" alt="Featured image of post Agent Skills-2小时从会用到会造" /&gt;&lt;h1 id=&#34;agent-skills-2小时从会用到会造&#34;&gt;Agent Skills-2小时从会用到会造
+&lt;/h1&gt;&lt;h2 id=&#34;-安装智能体&#34;&gt;🌽 安装智能体
+&lt;/h2&gt;&lt;h3 id=&#34;下载opencode&#34;&gt;下载opencode
+&lt;/h3&gt;&lt;p&gt;&lt;a class=&#34;link&#34; href=&#34;&#34; &gt;https://opencode.ai/&lt;/a&gt;&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;tips：&lt;/p&gt;
+&lt;p&gt;Mac 用户直接使用 curl 安装&lt;/p&gt;
+&lt;p&gt;Windows 用户推荐使用npm 安装，但先需要安装node.js，如果没有node.js环境，请下载安装&lt;/p&gt;
+&lt;p&gt;&lt;a class=&#34;link&#34; href=&#34;&#34; &gt;https://nodejs.org/en/download&lt;/a&gt;&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h3 id=&#34;以mac-用户为例安装过程如下图所示非常简单&#34;&gt;以mac 用户为例，安装过程如下图所示，非常简单
+&lt;/h3&gt;&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/opencode%E5%AE%89%E8%A3%85.png&#34;
+	width=&#34;1490&#34;
+	height=&#34;824&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/opencode%E5%AE%89%E8%A3%85_hu_fd4d95d7e2151261.png 480w, https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/opencode%E5%AE%89%E8%A3%85_hu_340d9a8a591a733d.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;opencode安装&#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;180&#34;
+		data-flex-basis=&#34;433px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;Tips：&lt;/p&gt;
+&lt;p&gt;安装完成后重新加载 &lt;code&gt;.zshrc&lt;/code&gt; 使得环境生效&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt;1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;2
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-Bash&#34; data-lang=&#34;Bash&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;nb&#34;&gt;cd&lt;/span&gt; ~
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;nb&#34;&gt;source&lt;/span&gt; .zshrc
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;或者关闭终端后重新打开终端也行&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h2 id=&#34;准备模型api_key&#34;&gt;🍄准备模型API_KEY
+&lt;/h2&gt;&lt;p&gt;Opencode 支持 许多国内模型如：deepseek，alibaba，智谱等，本文以智谱为例讲解：&lt;/p&gt;
+&lt;p&gt;可以使用国内智谱模型，推荐搭配 &lt;a class=&#34;link&#34; href=&#34;https://zhipuaishengchan.datasink.sensorsdata.cn/t/Nd&#34;  target=&#34;_blank&#34; rel=&#34;noopener&#34;
+    &gt;GLM Coding Plan&lt;/a&gt;，使得 token的使用成本大幅降低，开发效率与稳定性全面提升，在token消耗和费用账单之间找到平衡&lt;/p&gt;
+&lt;h3 id=&#34;点击链接创建账号并登陆智谱ai-开放平台&#34;&gt;点击链接，创建账号并登陆智谱AI 开放平台
+&lt;/h3&gt;&lt;p&gt;&lt;a class=&#34;link&#34; href=&#34;&#34; &gt;https://open.bigmodel.cn/&lt;/a&gt;&lt;/p&gt;
+&lt;h3 id=&#34;进入控制台&#34;&gt;进入控制台，
+&lt;/h3&gt;&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E6%8E%A7%E5%88%B6%E5%8F%B0.png&#34;
+	width=&#34;2952&#34;
+	height=&#34;212&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E6%8E%A7%E5%88%B6%E5%8F%B0_hu_88b0e1ec81136884.png 480w, https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E6%8E%A7%E5%88%B6%E5%8F%B0_hu_9c58d5fd1c6a3bc1.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;控制台&#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;1392&#34;
+		data-flex-basis=&#34;3341px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;点击API_KEY，进入创建页面&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E5%88%9B%E5%BB%BA%E9%A1%B5%E9%9D%A2.png&#34;
+	width=&#34;2960&#34;
+	height=&#34;208&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E5%88%9B%E5%BB%BA%E9%A1%B5%E9%9D%A2_hu_589d6e83515bead9.png 480w, https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E5%88%9B%E5%BB%BA%E9%A1%B5%E9%9D%A2_hu_3fabcfff75880f7c.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;创建页面&#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;1423&#34;
+		data-flex-basis=&#34;3415px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;创建API_KEY&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E5%88%9B%E5%BB%BAAPI_KEY.png&#34;
+	width=&#34;2538&#34;
+	height=&#34;886&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E5%88%9B%E5%BB%BAAPI_KEY_hu_1e9c14d626e1356a.png 480w, https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E5%88%9B%E5%BB%BAAPI_KEY_hu_dba36bd6e3576939.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;创建API_KEY&#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;286&#34;
+		data-flex-basis=&#34;687px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;h3 id=&#34;从特惠专区订阅特惠coding套餐-缓解token焦虑&#34;&gt;从特惠专区订阅：特惠Coding套餐 ：缓解token焦虑
+&lt;/h3&gt;&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E7%89%B9%E6%83%A0%E4%B8%93%E5%8C%BA%E8%AE%A2%E9%98%85.png&#34;
+	width=&#34;1880&#34;
+	height=&#34;136&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E7%89%B9%E6%83%A0%E4%B8%93%E5%8C%BA%E8%AE%A2%E9%98%85_hu_3b71ac35a467a9f5.png 480w, https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E7%89%B9%E6%83%A0%E4%B8%93%E5%8C%BA%E8%AE%A2%E9%98%85_hu_17e3a098425bcb72.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;特惠专区订阅&#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;1382&#34;
+		data-flex-basis=&#34;3317px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E7%89%B9%E6%83%A0Coding%E5%A5%97%E9%A4%90.png&#34;
+	width=&#34;1782&#34;
+	height=&#34;750&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E7%89%B9%E6%83%A0Coding%E5%A5%97%E9%A4%90_hu_d53a3c6d11f80cb3.png 480w, https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E7%89%B9%E6%83%A0Coding%E5%A5%97%E9%A4%90_hu_781cbe7bb8baffc2.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;特惠Coding套餐&#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;237&#34;
+		data-flex-basis=&#34;570px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;h2 id=&#34;opencode配置模型&#34;&gt;🧰opencode配置模型
+&lt;/h2&gt;&lt;h3 id=&#34;进入命令行模式下mac进入该目录所在终端windows进入该目录所在的cmd窗口直接输入opencode-命令即可打开opencode窗口&#34;&gt;进入命令行模式下（Mac进入该目录所在终端，Windows进入该目录所在的&lt;code&gt;cmd&lt;/code&gt;窗口）直接输入：&lt;code&gt;opencode&lt;/code&gt; 命令即可打开opencode窗口
+&lt;/h3&gt;&lt;h3 id=&#34;连接模型在窗口中输入-connect&#34;&gt;连接模型，在窗口中输入 &lt;code&gt;/connect &lt;/code&gt;
+&lt;/h3&gt;&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E8%BF%9E%E6%8E%A5%E6%A8%A1%E5%9E%8B.png&#34;
+	width=&#34;1432&#34;
+	height=&#34;420&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E8%BF%9E%E6%8E%A5%E6%A8%A1%E5%9E%8B_hu_b313db2f9a4e24c5.png 480w, https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E8%BF%9E%E6%8E%A5%E6%A8%A1%E5%9E%8B_hu_b2cf3653ff6f089a.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;连接模型&#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;340&#34;
+		data-flex-basis=&#34;818px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;h3 id=&#34;搜索-zhipu推荐选择zhipu-ai-coding-plan搭配glm-coding-plan-使用此处可以搜索其他模型提供商并连接使用&#34;&gt;搜索 &lt;code&gt;zhipu&lt;/code&gt;，推荐选择&lt;code&gt;Zhipu AI Coding Plan&lt;/code&gt;，搭配&lt;a class=&#34;link&#34; href=&#34;https://zhipuaishengchan.datasink.sensorsdata.cn/t/Nd&#34;  target=&#34;_blank&#34; rel=&#34;noopener&#34;
+    &gt;GLM Coding Plan&lt;/a&gt; 使用，此处可以搜索其他模型提供商并连接使用
+&lt;/h3&gt;&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E6%A8%A1%E5%9E%8B%E6%8F%90%E4%BE%9B.png&#34;
+	width=&#34;1218&#34;
+	height=&#34;322&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E6%A8%A1%E5%9E%8B%E6%8F%90%E4%BE%9B_hu_4b05d080bb537de9.png 480w, https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E6%A8%A1%E5%9E%8B%E6%8F%90%E4%BE%9B_hu_ebfbfa1fcab93b2c.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;模型提供&#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;378&#34;
+		data-flex-basis=&#34;907px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;h3 id=&#34;输入api_key回车&#34;&gt;输入&lt;code&gt;API_KEY&lt;/code&gt;回车
+&lt;/h3&gt;&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E8%BE%93%E5%85%A5API_KEY%E5%9B%9E%E8%BD%A6.png&#34;
+	width=&#34;1232&#34;
+	height=&#34;214&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E8%BE%93%E5%85%A5API_KEY%E5%9B%9E%E8%BD%A6_hu_69f461d44261e49.png 480w, https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E8%BE%93%E5%85%A5API_KEY%E5%9B%9E%E8%BD%A6_hu_505f9fd53e8b679d.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;输入API_KEY回车&#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;575&#34;
+		data-flex-basis=&#34;1381px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;h3 id=&#34;选择模型选择glm-47即可&#34;&gt;选择模型：选择GLM-4.7即可
+&lt;/h3&gt;&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E9%80%89%E6%8B%A9GLM.png&#34;
+	width=&#34;1398&#34;
+	height=&#34;602&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E9%80%89%E6%8B%A9GLM_hu_cd48a3beb85b0117.png 480w, https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E9%80%89%E6%8B%A9GLM_hu_93f446309270514b.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;选择GLM&#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;232&#34;
+		data-flex-basis=&#34;557px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;h3 id=&#34;也可以在主窗口中切换模型输出models命令可切换模型&#34;&gt;也可以在主窗口中切换模型，输出&lt;code&gt;/models&lt;/code&gt;命令可切换模型
+&lt;/h3&gt;&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E5%88%87%E6%8D%A2%E6%A8%A1%E5%9E%8B.png&#34;
+	width=&#34;1430&#34;
+	height=&#34;440&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E5%88%87%E6%8D%A2%E6%A8%A1%E5%9E%8B_hu_2059e01652e0f457.png 480w, https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E5%88%87%E6%8D%A2%E6%A8%A1%E5%9E%8B_hu_57ea444cdb789630.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;切换模型&#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;325&#34;
+		data-flex-basis=&#34;780px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;来到模型选择页面，选择模型&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E9%80%89%E6%8B%A9%E6%A8%A1%E5%9E%8B.png&#34;
+	width=&#34;1366&#34;
+	height=&#34;494&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E9%80%89%E6%8B%A9%E6%A8%A1%E5%9E%8B_hu_d3aab2346932ea18.png 480w, https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E9%80%89%E6%8B%A9%E6%A8%A1%E5%9E%8B_hu_a5802c7e6df73820.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;选择模型&#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;276&#34;
+		data-flex-basis=&#34;663px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;Tips：opencode 整个安装及配置GLM模型的过程也可以参考如下链接进行配置：&lt;/p&gt;
+&lt;p&gt;https://docs.bigmodel.cn/cn/coding-plan/tool/opencode&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h2 id=&#34;下载skill&#34;&gt;🍟下载skill
+&lt;/h2&gt;&lt;p&gt;🧑‍💻🉑从如下站点下载skills：&lt;/p&gt;
+&lt;p&gt;anthropic官方仓库：https://github.com/anthropics/skills&lt;/p&gt;
+&lt;p&gt;Skills社群网站：https://skillsmp.com/zh&lt;/p&gt;
+&lt;p&gt;优秀开源集合：https://github.com/ComposioHQ/awesome-claude-skills&lt;/p&gt;
+&lt;p&gt;精选skills库：https://github.com/JackyST0/awesome-agent-skills&lt;/p&gt;
+&lt;p&gt;视频制作skill：https://github.com/remotion-dev/skills&lt;/p&gt;
+&lt;p&gt;youtube视频剪辑skill：https://github.com/op7418/Youtube-clipper-skill&lt;/p&gt;
+&lt;p&gt;大师帮你创建skill的skill：https://github.com/GBSOSS/skill-from-masters&lt;/p&gt;
+&lt;p&gt;notebookLM skill：https://github.com/PleasePrompto/notebooklm-skill&lt;/p&gt;
+&lt;p&gt;markdown发布到X skill：https://github.com/wshuyi/x-article-publisher-skill&lt;/p&gt;
+&lt;p&gt;AI 视频产品 Vidu  Skills：https://www.vidu.cn/&lt;/p&gt;
+&lt;p&gt;agent-skills.md包含 6000 多个好用的实用技能： https://agent-skills.md/&lt;/p&gt;
+&lt;p&gt;Skillstore: https://skillstore.io/zh-hans&lt;/p&gt;
+&lt;p&gt;Reddit 社区推荐的技能合集：https://www.skillsdirectory.com/&lt;/p&gt;
+&lt;p&gt;agentskills.me： https://agentskills.me/&lt;/p&gt;
+&lt;p&gt;Vercel 官方仓库：https://github.com/vercel-labs/agent-skills&lt;/p&gt;
+&lt;p&gt;开发者 Antfu 维护的技能库：https://github.com/antfu/skills&lt;/p&gt;
+&lt;p&gt;skill收藏库：https://github.com/ZhanlinCui/Ultimate-Agent-Skills-Collection&lt;/p&gt;
+&lt;p&gt;skillsbot：https://www.skillsbot.cn/&lt;/p&gt;
+&lt;h2 id=&#34;使用skill&#34;&gt;🧑‍💻使用skill
+&lt;/h2&gt;&lt;h3 id=&#34;项目级使用&#34;&gt;🎃项目级使用
+&lt;/h3&gt;&lt;h4 id=&#34;命令行方式&#34;&gt;🎯命令行方式
+&lt;/h4&gt;&lt;h4 id=&#34;创建项目文件夹demo1在它下面创建-opencode文件夹然后在它下面创建skills文件夹或者skill目录opencode均能识别如下&#34;&gt;创建项目文件夹&lt;code&gt;demo1&lt;/code&gt;，在它下面创建 &lt;code&gt;.opencode&lt;/code&gt;文件夹，然后在它下面创建&lt;code&gt;skills&lt;/code&gt;文件夹（或者&lt;code&gt;skill&lt;/code&gt;目录，opencode均能识别），如下：
+&lt;/h4&gt;&lt;blockquote&gt;
+&lt;p&gt;mac系统如果出现如下方提示不让创建以点开头的文件夹&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E4%B8%8D%E8%AE%A9%E5%88%9B%E5%BB%BA%E4%BB%A5%E7%82%B9%E5%BC%80%E5%A4%B4%E7%9A%84%E6%96%87%E4%BB%B6%E5%A4%B9.png&#34;
+	width=&#34;257&#34;
+	height=&#34;205&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E4%B8%8D%E8%AE%A9%E5%88%9B%E5%BB%BA%E4%BB%A5%E7%82%B9%E5%BC%80%E5%A4%B4%E7%9A%84%E6%96%87%E4%BB%B6%E5%A4%B9_hu_5e45767ebae94fa2.png 480w, https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E4%B8%8D%E8%AE%A9%E5%88%9B%E5%BB%BA%E4%BB%A5%E7%82%B9%E5%BC%80%E5%A4%B4%E7%9A%84%E6%96%87%E4%BB%B6%E5%A4%B9_hu_674784cb271cbdd2.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;不让创建以点开头的文件夹&#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;125&#34;
+		data-flex-basis=&#34;300px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;我们只需在访达中按一下&lt;code&gt;command + shift + . &lt;/code&gt;就可以创建以点开头的文件夹了&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E5%88%9B%E5%BB%BA%E4%BB%A5%E7%82%B9%E5%BC%80%E5%A4%B4%E7%9A%84%E6%96%87%E4%BB%B6%E5%A4%B9.png&#34;
+	width=&#34;1496&#34;
+	height=&#34;396&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E5%88%9B%E5%BB%BA%E4%BB%A5%E7%82%B9%E5%BC%80%E5%A4%B4%E7%9A%84%E6%96%87%E4%BB%B6%E5%A4%B9_hu_e72f8d465cad13d.png 480w, https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E5%88%9B%E5%BB%BA%E4%BB%A5%E7%82%B9%E5%BC%80%E5%A4%B4%E7%9A%84%E6%96%87%E4%BB%B6%E5%A4%B9_hu_1348486e6054ed5b.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;创建以点开头的文件夹&#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;377&#34;
+		data-flex-basis=&#34;906px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;h4 id=&#34;将相关skill拷贝到skills目录下&#34;&gt;将相关&lt;code&gt;skill&lt;/code&gt;拷贝到&lt;code&gt;skills&lt;/code&gt;目录下
+&lt;/h4&gt;&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/skill%E6%8B%B7%E8%B4%9D%E5%88%B0skills%E7%9B%AE%E5%BD%95.png&#34;
+	width=&#34;1612&#34;
+	height=&#34;1438&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/skill%E6%8B%B7%E8%B4%9D%E5%88%B0skills%E7%9B%AE%E5%BD%95_hu_ba10bbc93867a6ec.png 480w, https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/skill%E6%8B%B7%E8%B4%9D%E5%88%B0skills%E7%9B%AE%E5%BD%95_hu_5844c83096f03f10.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;skill拷贝到skills目录&#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;112&#34;
+		data-flex-basis=&#34;269px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;h4 id=&#34;在项目文件夹demo1下使用opencode命令打开opencode&#34;&gt;在项目文件夹&lt;code&gt;demo1&lt;/code&gt;下使用&lt;code&gt;opencode&lt;/code&gt;命令打开opencode
+&lt;/h4&gt;&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E4%BD%BF%E7%94%A8opencode%E5%91%BD%E4%BB%A4%E6%89%93%E5%BC%80opencode.png&#34;
+	width=&#34;1490&#34;
+	height=&#34;932&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E4%BD%BF%E7%94%A8opencode%E5%91%BD%E4%BB%A4%E6%89%93%E5%BC%80opencode_hu_96d4a01d1bbdbf17.png 480w, https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E4%BD%BF%E7%94%A8opencode%E5%91%BD%E4%BB%A4%E6%89%93%E5%BC%80opencode_hu_1a60b19f6b5cc556.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;使用opencode命令打开opencode&#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;159&#34;
+		data-flex-basis=&#34;383px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;4.询问它有哪些skill&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E8%AF%A2%E9%97%AE%E5%AE%83%E6%9C%89%E5%93%AA%E4%BA%9Bskill.png&#34;
+	width=&#34;1490&#34;
+	height=&#34;932&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E8%AF%A2%E9%97%AE%E5%AE%83%E6%9C%89%E5%93%AA%E4%BA%9Bskill_hu_2192d52ac9f36c7b.png 480w, https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E8%AF%A2%E9%97%AE%E5%AE%83%E6%9C%89%E5%93%AA%E4%BA%9Bskill_hu_afa9f550b4503040.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;询问它有哪些skill&#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;159&#34;
+		data-flex-basis=&#34;383px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;它回复结果如下：&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/Skills%E5%9B%9E%E5%A4%8D.png&#34;
+	width=&#34;3024&#34;
+	height=&#34;1760&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/Skills%E5%9B%9E%E5%A4%8D_hu_bca34a6e527fabb6.png 480w, https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/Skills%E5%9B%9E%E5%A4%8D_hu_c72563d7259af68f.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;Skills回复&#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;171&#34;
+		data-flex-basis=&#34;412px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;h4 id=&#34;使用具体的技能干活想干啥干啥&#34;&gt;使用具体的技能干活，想干啥干啥！！！
+&lt;/h4&gt;&lt;h3 id=&#34;图形化界面方式&#34;&gt;🌽图形化界面方式
+&lt;/h3&gt;&lt;p&gt;使用VSCode等图形化界面工具，集成opencode插件&lt;/p&gt;
+&lt;h4 id=&#34;下载安装-vs-code&#34;&gt;下载安装 VS Code
+&lt;/h4&gt;&lt;p&gt;&lt;a class=&#34;link&#34; href=&#34;&#34; &gt;https://code.visualstudio.com/Download&lt;/a&gt;&lt;/p&gt;
+&lt;h4 id=&#34;安装opencode-插件&#34;&gt;安装opencode 插件
+&lt;/h4&gt;&lt;p&gt;Tips：前提是电脑得先安装opencode&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E5%AE%89%E8%A3%85opencode.png&#34;
+	width=&#34;2400&#34;
+	height=&#34;778&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E5%AE%89%E8%A3%85opencode_hu_86860c438d19291d.png 480w, https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E5%AE%89%E8%A3%85opencode_hu_89e5d6635e75e4bb.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;安装opencode&#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;308&#34;
+		data-flex-basis=&#34;740px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;h4 id=&#34;使用opencode-窗口对话&#34;&gt;🉑使用opencode 窗口对话
+&lt;/h4&gt;&lt;p&gt;点击打开对话窗口&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E7%82%B9%E5%87%BB%E6%89%93%E5%BC%80%E5%AF%B9%E8%AF%9D%E7%AA%97%E5%8F%A3.png&#34;
+	width=&#34;3000&#34;
+	height=&#34;672&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E7%82%B9%E5%87%BB%E6%89%93%E5%BC%80%E5%AF%B9%E8%AF%9D%E7%AA%97%E5%8F%A3_hu_e7d6fc7145a081f5.png 480w, https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E7%82%B9%E5%87%BB%E6%89%93%E5%BC%80%E5%AF%B9%E8%AF%9D%E7%AA%97%E5%8F%A3_hu_40bd2630115eab32.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;点击打开对话窗口&#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;446&#34;
+		data-flex-basis=&#34;1071px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;如下所示：&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/opencode%E7%AA%97%E5%8F%A3%E5%AF%B9%E8%AF%9D.png&#34;
+	width=&#34;1050&#34;
+	height=&#34;1672&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/opencode%E7%AA%97%E5%8F%A3%E5%AF%B9%E8%AF%9D_hu_8819760e28e8c81c.png 480w, https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/opencode%E7%AA%97%E5%8F%A3%E5%AF%B9%E8%AF%9D_hu_ca61c25f1dcf342b.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;opencode窗口对话&#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;62&#34;
+		data-flex-basis=&#34;150px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;p&gt;然后就可以正常使用了！！！&lt;/p&gt;
+&lt;h2 id=&#34;用户级使用&#34;&gt;🍗用户级使用
+&lt;/h2&gt;&lt;p&gt;mac用户将skill放到&lt;code&gt;~/.config/opencode/skills&lt;/code&gt;目录下即可（&lt;code&gt;~/.config/opencode/skill&lt;/code&gt;目录可以）或者&lt;code&gt;~/.opencode/skills&lt;/code&gt;（&lt;code&gt;~/.opencode/skill&lt;/code&gt;）目录下也可以。&lt;/p&gt;
+&lt;p&gt;windows用户放到：&lt;code&gt;C:\Users\你的用户名\.config\opencode\skills&lt;/code&gt;目录下（&lt;code&gt;C:\Users\你的用户名\.config\opencode\skill&lt;/code&gt;目录也可以）&lt;/p&gt;
+&lt;h3 id=&#34;agent-skill开发参考书&#34;&gt;🎃Agent Skill开发参考书
+&lt;/h3&gt;&lt;h4 id=&#34;开源标准定义&#34;&gt;开源标准定义：
+&lt;/h4&gt;&lt;p&gt;&lt;a class=&#34;link&#34; href=&#34;&#34; &gt;https://agentskills.io/specification&lt;/a&gt;&lt;/p&gt;
+&lt;h4 id=&#34;官方电子书&#34;&gt;官方电子书：
+&lt;/h4&gt;&lt;p&gt;&lt;a class=&#34;link&#34; href=&#34;&#34; &gt;https://resources.anthropic.com/hubfs/The-Complete-Guide-to-Building-Skill-for-Claude.pdf?hsLang=en&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;这里已经给大家下载好了：&lt;/p&gt;
+\[The\-Complete\-Guide\-to\-Building\-Skill\-for\-Claude\.pdf\]&lt;h2 id=&#34;agent-skills-开发实战&#34;&gt;🧣🍓Agent Skills 开发实战
+&lt;/h2&gt;&lt;h3 id=&#34;导入项目&#34;&gt;导入项目
+&lt;/h3&gt;&lt;p&gt;将所给的基础项目&lt;code&gt;sample-project.zip&lt;/code&gt;解压，然后可用&lt;code&gt;vscode&lt;/code&gt;等工具打开，该项目提供了基于&lt;code&gt;git&lt;/code&gt;的项目基本结构。&lt;/p&gt;
+\[sample\-project\.zip\]&lt;h3 id=&#34;创建opencodeskills目录&#34;&gt;创建&lt;code&gt;.opencode/skills&lt;/code&gt;目录
+&lt;/h3&gt;&lt;p&gt;在该项目下创建&lt;code&gt;.opencode/skills&lt;/code&gt;目录，另外&lt;code&gt;.opencode/skill&lt;/code&gt;目录opencode也是识别的，没有强制要求叫&lt;code&gt;skills&lt;/code&gt;还是&lt;code&gt;skill&lt;/code&gt;，都能加载到。&lt;/p&gt;
+&lt;h3 id=&#34;创建技能文件夹&#34;&gt;创建技能文件夹
+&lt;/h3&gt;&lt;p&gt;创建代表自动生成周报的文件夹：&lt;code&gt;weekly-report-generator&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;###创建SKILL.md文件&lt;/p&gt;
+&lt;p&gt;在&lt;code&gt;weekly-report-generator&lt;/code&gt;目录下创建&lt;code&gt;SKILL.md&lt;/code&gt;文件，编写元数据&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt;1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;2
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;3
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;4
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-YAML&#34; data-lang=&#34;YAML&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;nn&#34;&gt;---&lt;/span&gt;&lt;span class=&#34;w&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;nt&#34;&gt;name&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;:&lt;/span&gt;&lt;span class=&#34;w&#34;&gt; &lt;/span&gt;&lt;span class=&#34;l&#34;&gt;weekly-report-generator&lt;/span&gt;&lt;span class=&#34;w&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;nt&#34;&gt;description&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;:&lt;/span&gt;&lt;span class=&#34;w&#34;&gt; &lt;/span&gt;&lt;span class=&#34;l&#34;&gt;自动生成项目周报，从 git 提交、issue、todo 文件和用户输入中提取信息，生成专业的 HTML/PDF 周报&lt;/span&gt;&lt;span class=&#34;w&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;nn&#34;&gt;---&lt;/span&gt;&lt;span class=&#34;w&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;h3 id=&#34;编写指令&#34;&gt;编写指令
+&lt;/h3&gt;&lt;p&gt;在&lt;code&gt;SKILL.md&lt;/code&gt;中编写指令&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt; 1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 2
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 3
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 4
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 5
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 6
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 7
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 8
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 9
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;10
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;11
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;12
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;13
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;14
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;15
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;16
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;17
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;18
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;19
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;20
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;21
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;22
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;23
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;24
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;25
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;26
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;27
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;28
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;29
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;30
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;31
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;32
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;33
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;34
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;35
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;36
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;37
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;38
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;39
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;40
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;41
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;42
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;43
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;44
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;45
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;46
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;47
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;48
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;49
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;50
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;51
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;52
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;53
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;54
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;55
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;56
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;57
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;58
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;59
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;60
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;61
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;62
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;63
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;64
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;65
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;66
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;67
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;68
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;69
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;70
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-Markdown&#34; data-lang=&#34;Markdown&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;**# 指令:**
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;  你是一个项目周报生成助手。你的任务是从多种数据源收集本周的项目进展，并生成结构化的周报。
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;ge&#34;&gt;**&lt;/span&gt;## 核心流程**
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;gu&#34;&gt;#### ****收集数据****
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    &lt;span class=&#34;k&#34;&gt;-&lt;/span&gt; 询问用户本周的时间范围（默认：本周一到周日）
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    &lt;span class=&#34;k&#34;&gt;-&lt;/span&gt; 读取项目 git log，提取本周的提交记录
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    &lt;span class=&#34;k&#34;&gt;-&lt;/span&gt; 检查是否有 issue 或 todo 文件，提取相关进展
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    &lt;span class=&#34;k&#34;&gt;-&lt;/span&gt; 检查项目目录中是否有 problems.md/json、growth.md/json、knowledge.md/json 文件
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    &lt;span class=&#34;k&#34;&gt;-&lt;/span&gt; 如果项目中没有上述文件，询问用户是否有额外需要添加的内容
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;gu&#34;&gt;#### ****处理数据****
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    &lt;span class=&#34;k&#34;&gt;-&lt;/span&gt; 使用 scripts/git-analyzer.py 分析 git 提交，提取关键信息
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    &lt;span class=&#34;k&#34;&gt;-&lt;/span&gt; 使用 scripts/todo-parser.py 解析 todo/issue，整理完成情况
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    &lt;span class=&#34;k&#34;&gt;-&lt;/span&gt; 使用 scripts/user-content-parser.py 解析项目中的用户内容文件（problems、growth、knowledge）
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    &lt;span class=&#34;k&#34;&gt;-&lt;/span&gt; 使用 scripts/data-aggregator.py 聚合所有数据，支持 --project-dir 参数指定项目目录
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    &lt;span class=&#34;k&#34;&gt;-&lt;/span&gt; 参考 references/data-extraction.md 了解详细的数据提取方法
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;gu&#34;&gt;#### ****组织周报结构****
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    &lt;span class=&#34;k&#34;&gt;-&lt;/span&gt; 参考 references/report-structure.md 了解周报的标准结构
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    &lt;span class=&#34;k&#34;&gt;-&lt;/span&gt; 将数据组织成以下模块：
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    &lt;span class=&#34;k&#34;&gt;-&lt;/span&gt; 数据统计（提交数、参与人数、完成事项等）
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    &lt;span class=&#34;k&#34;&gt;-&lt;/span&gt; 本周进展（功能开发、问题修复、技术改进）
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    &lt;span class=&#34;k&#34;&gt;-&lt;/span&gt; 本周遇到的问题
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    &lt;span class=&#34;k&#34;&gt;-&lt;/span&gt; 本周个人成长
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    &lt;span class=&#34;k&#34;&gt;-&lt;/span&gt; 相关知识分享
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    &lt;span class=&#34;k&#34;&gt;-&lt;/span&gt; 下周计划
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    &lt;span class=&#34;k&#34;&gt;-&lt;/span&gt; 风险与问题
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;gu&#34;&gt;#### ****生成报告****
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    &lt;span class=&#34;k&#34;&gt;-&lt;/span&gt; 参考 references/template-filling.md 了解模板填充逻辑
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    &lt;span class=&#34;k&#34;&gt;-&lt;/span&gt; 使用 assets/report-template.html 作为模板
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    &lt;span class=&#34;k&#34;&gt;-&lt;/span&gt; 将结构化数据填充到模板中
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    &lt;span class=&#34;k&#34;&gt;-&lt;/span&gt; 生成 HTML 格式的周报文件：weekly-report-YYYY-MM-DD.html
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    &lt;span class=&#34;k&#34;&gt;-&lt;/span&gt; 使用 scripts/html-to-pdf.py 将 HTML 转换为 PDF
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    &lt;span class=&#34;k&#34;&gt;-&lt;/span&gt; 生成 PDF 格式的周报文件：weekly-report-YYYY-MM-DD.pdf
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;gu&#34;&gt;### **周报内容说明**
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;用户需要提供以下内容（支持三种方式）：
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;ge&#34;&gt;**&lt;/span&gt;**方式一：在项目中提供文件（推荐）****
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;k&#34;&gt;-&lt;/span&gt; ****本周遇到的问题****：在项目根目录创建 &lt;span class=&#34;sb&#34;&gt;`problems.md`&lt;/span&gt; 或 &lt;span class=&#34;sb&#34;&gt;`problems.json`&lt;/span&gt; 文件
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;k&#34;&gt;-&lt;/span&gt; ****本周个人成长****：在项目根目录创建 &lt;span class=&#34;sb&#34;&gt;`growth.md`&lt;/span&gt; 或 &lt;span class=&#34;sb&#34;&gt;`growth.json`&lt;/span&gt; 文件
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;k&#34;&gt;-&lt;/span&gt; ****相关知识分享****：在项目根目录创建 &lt;span class=&#34;sb&#34;&gt;`knowledge.md`&lt;/span&gt; 或 &lt;span class=&#34;sb&#34;&gt;`knowledge.json`&lt;/span&gt; 文件
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;JSON 格式需符合 user-input.json 中的结构定义。Markdown 格式需包含相应的标题和内容。
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;ge&#34;&gt;**&lt;/span&gt;**方式二：通过 user-input.json 文件提供****
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;k&#34;&gt;-&lt;/span&gt; 在 user-input.json 中定义 problems、growth、knowledge 字段
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;ge&#34;&gt;**&lt;/span&gt;**方式三：对话提供****
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;k&#34;&gt;-&lt;/span&gt; 如果项目中没有提供文件，按规则询问用户输入
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;内容说明：
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;k&#34;&gt;-&lt;/span&gt; ****本周遇到的问题****：开发过程中遇到的技术难题、阻塞问题等，包含问题描述、类型、解决方案、经验教训
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;k&#34;&gt;-&lt;/span&gt; ****本周个人成长****：学到的技术、能力提升、经验总结，包含类别、内容、影响
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;k&#34;&gt;-&lt;/span&gt; ****相关知识分享****：值得记录的技术知识点、最佳实践、学习资源，包含标题、内容、资源链接
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;gu&#34;&gt;### **使用说明**
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;用户可以直接说：&amp;#34;帮我生成本周的周报&amp;#34;，或者提供具体的时间范围。
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;gu&#34;&gt;### **注意事项**
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;k&#34;&gt;-&lt;/span&gt; 如果项目不是 git 仓库，跳过 git log 分析
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;k&#34;&gt;-&lt;/span&gt; 如果没有 issue 或 todo 文件，提醒用户手动输入关键进展
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;k&#34;&gt;-&lt;/span&gt; 需要安装 Chrome 或使用浏览器手动生成 PDF
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;k&#34;&gt;-&lt;/span&gt; 同时输出 HTML 和 PDF 两种格式
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;h3 id=&#34;引入相关资源&#34;&gt;引入相关资源
+&lt;/h3&gt;&lt;p&gt;从所给资料中，引入相关的资源（如：references、scripts、assets等）到&lt;code&gt;weekly-report-generator&lt;/code&gt;目录下&lt;/p&gt;
+\[weekly\-report\-generator\.zip\]&lt;p&gt;以上资料是一个完整的skill。&lt;/p&gt;
+&lt;h3 id=&#34;验证skill&#34;&gt;验证skill
+&lt;/h3&gt;&lt;p&gt;在项目目录下启动opencode 窗口，让其生成周报，最终生成结果如下：&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E9%AA%8C%E8%AF%81skill.png&#34;
+	width=&#34;2000&#34;
+	height=&#34;1658&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E9%AA%8C%E8%AF%81skill_hu_fc13b352b84704f9.png 480w, https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E9%AA%8C%E8%AF%81skill_hu_6e7dd1741048f8ab.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;验证skill&#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;120&#34;
+		data-flex-basis=&#34;289px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;h3 id=&#34;魔法skill-创建skill的skill&#34;&gt;🧙魔法skill-创建skill的skill
+&lt;/h3&gt;&lt;p&gt;使用的是官方提供的&lt;code&gt;skill-creator&lt;/code&gt;，测试用项目如下：&lt;/p&gt;
+\[test\-project\.zip\]&lt;h3 id=&#34;其他智能体中使用skills&#34;&gt;🎯其他智能体中使用skills
+&lt;/h3&gt;&lt;p&gt;不同智能体中使用skills的唯一区别就是将skills放到哪个位置而已！！！而且有的智能体对于放置的位置没有那么强的限制。&lt;/p&gt;
+&lt;h4 id=&#34;claude-code&#34;&gt;Claude code
+&lt;/h4&gt;&lt;p&gt;直接参考以下链接安装并配置使用国内模型&lt;/p&gt;
+&lt;p&gt;&lt;a class=&#34;link&#34; href=&#34;&#34; &gt;https://docs.bigmodel.cn/cn/coding-plan/tool/claude&lt;/a&gt;&lt;/p&gt;
+&lt;h4 id=&#34;qoder&#34;&gt;Qoder
+&lt;/h4&gt;&lt;p&gt;从官网下载安装即可：&lt;/p&gt;
+&lt;p&gt;&lt;a class=&#34;link&#34; href=&#34;&#34; &gt;https://qoder.com/&lt;/a&gt;&lt;/p&gt;
+&lt;h4 id=&#34;trae&#34;&gt;Trae
+&lt;/h4&gt;&lt;p&gt;从官网下载安装即可：&lt;/p&gt;
+&lt;p&gt;&lt;a class=&#34;link&#34; href=&#34;&#34; &gt;https://www.trae.cn/&lt;/a&gt;&lt;/p&gt;
+&lt;h2 id=&#34;什么是渐进式披露&#34;&gt;🧣什么是渐进式披露
+&lt;/h2&gt;&lt;p&gt;&lt;strong&gt;“渐进式披露”其实是 Agent Skill 背后的核心设计哲学，是一种让AI模拟人类专家“思维效率”的认知架构。&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;可以将其理解为 &lt;strong&gt;“按需加载的专家心智”&lt;/strong&gt;。&lt;/p&gt;
+&lt;p&gt;想象一下，一位资深律师的大脑里储存着海量的法律知识。但在日常聊天时，她不会主动背诵《民法典》全文；只有当您咨询一个具体的合同纠纷时，她才会瞬间调动相关的法条、判例和诉讼策略，组成一个针对您问题的“临时专家思维模块什么&lt;strong&gt;这个“调动”而非“全盘托出”的过程，就是渐进式披露。&lt;/strong&gt;&lt;/p&gt;
+&lt;h3 id=&#34;skill-的结构组成&#34;&gt;🎃skill 的结构&amp;amp;组成
+&lt;/h3&gt;&lt;p&gt;在 Agent Skills 的技术实现中，这一理念被精妙地映射为&lt;strong&gt;三层动态加载机制&lt;/strong&gt;，而这&lt;strong&gt;三层结构协同实现的，正是一个完整的“认知接管”链路&lt;/strong&gt;：&lt;/p&gt;
+&lt;h4 id=&#34;元数据层是识别与触发&#34;&gt;&lt;strong&gt;🥥元数据层，是“识别与触发”&lt;/strong&gt;
+&lt;/h4&gt;&lt;p&gt;这是Skill对外曝露的“特征信号”，用于被 Agent 的意图识别系统扫描和匹配。当用户表达意图时，Agent 并非搜索“工具”，而是在进行&lt;strong&gt;领域识别，将所有 Skills 的“名片”（名称和一句话描述）载入记忆。&lt;/strong&gt;&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;这就像律师记住了自己擅长“合同审查”、“知识产权”和“婚姻法”几个领域标签。成本极低，但建立了全局认知地图。&lt;/strong&gt;&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h4 id=&#34;指令层是思考与规划&#34;&gt;🍗&lt;strong&gt;指令层，是“思考与规划”&lt;/strong&gt;
+&lt;/h4&gt;&lt;p&gt;一旦匹配，加载的核心指令，并非机械步骤，而是 &lt;strong&gt;“专业思维框架”的注入&lt;/strong&gt;。它重新规划了 Agent 的思考路径，将通用的问题解决模式，切换为领域专家的 SOP。此刻，Agent 的“思维”被临时重塑，从“我该如何回答”转变为 &lt;strong&gt;“按照本领域最佳实践，我应遵循如下流程”&lt;/strong&gt;。&lt;/p&gt;
+&lt;p&gt;skill中的详细步骤、规则与最佳实践，这是&lt;strong&gt;程序性知识&lt;/strong&gt;的载体。它一旦被加载，就重新规划了Agent解决当前问题的思维链条，定义了“先想什么，后做什么，如何判断”。&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;这好比律师判断此事属于“合同审查”范畴后，在脑中激活了审查合同的完整 SOP：先看主体条款，再看违约责任，接着是争议解决方式…… &lt;strong&gt;此时，专业的思维框架才被完整注入。&lt;/strong&gt;&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h4 id=&#34;资源层是执行与校验&#34;&gt;🍞&lt;strong&gt;资源层，是“执行与校验”&lt;/strong&gt;
+&lt;/h4&gt;&lt;p&gt;通过调用脚本和文档，&lt;strong&gt;保障思维导图的高效、准确执行&lt;/strong&gt;而配备的快速反射弧（脚本处理确定性环节）和外部记忆体（参考资料提供关键依据）。&lt;/p&gt;
+&lt;p&gt;当指令推进到需要计算、格式化或核查关键规范时，自动调用脚本（确定性执行）或读取参考（事实核查），确保了专家思维的输出，既具备灵活性，又保有确定性。&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E8%B5%84%E6%BA%90%E5%B1%82.png&#34;
+	width=&#34;941&#34;
+	height=&#34;645&#34;
+	srcset=&#34;https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E8%B5%84%E6%BA%90%E5%B1%82_hu_b62ca492bc6f4f0e.png 480w, https://jeffrey-ljf.github.io/p/agent-skills-2%E5%B0%8F%E6%97%B6%E4%BB%8E%E4%BC%9A%E7%94%A8%E5%88%B0%E4%BC%9A%E9%80%A0/%E8%B5%84%E6%BA%90%E5%B1%82_hu_2a0c29090a0d8c1c.png 1024w&#34;
+	loading=&#34;lazy&#34;
+	
+		alt=&#34;资源层&#34;
+	
+	
+		class=&#34;gallery-image&#34; 
+		data-flex-grow=&#34;145&#34;
+		data-flex-basis=&#34;350px&#34;
+	
+&gt;&lt;/p&gt;
+&lt;h2 id=&#34;国产智能体的春天&#34;&gt;国产智能体的春天
+&lt;/h2&gt;&lt;p&gt;DeepSeek 发布了一款智能体叫DeepSeek Harness，受到了广泛的关注，值得大家学习&lt;/p&gt;</description>
+        </item>
+        
+    </channel>
+</rss>
